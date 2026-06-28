@@ -1042,6 +1042,9 @@ function Footer() {
                 <MapPin className="w-4 h-4 mr-3 text-cyan-400" />
                 <span className="text-base">Brescia, Italia - Via dei Mille 5</span>
               </div>
+              <div className="flex items-center text-slate-300">
+                <span className="text-base">PARTITA IVA: 04799870987</span>
+              </div>
             </div>
           </div>
 

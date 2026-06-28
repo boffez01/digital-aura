@@ -1,6 +1,6 @@
 "use client"
 import { useLanguage } from "@/app/contexts/language-context"
-import { Zap, Mail, Phone, MapPin } from "lucide-react"
+import { Zap, Mail, Phone, MapPin, FileText } from "lucide-react"
 
 export default function Footer() {
   const { t, language } = useLanguage()
@@ -39,6 +39,10 @@ export default function Footer() {
               <div className="flex items-center text-slate-300">
                 <MapPin className="w-4 h-4 mr-3 text-cyan-400" />
                 <span className="text-base">Brescia, Italia - Via dei Mille 5</span>
+              </div>
+              <div className="flex items-center text-slate-300">
+                <FileText className="w-4 h-4 mr-3 text-cyan-400" />
+                <span className="text-base">PARTITA IVA: 04799870987</span>
               </div>
             </div>
           </div>
