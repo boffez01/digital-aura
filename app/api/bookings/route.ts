@@ -1,8 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createBooking } from "@/lib/bookings"
 import { verifyRecaptcha } from "@/lib/recaptcha"
+import { rateLimited } from "@/lib/rate-limit"
 
 export async function POST(request: NextRequest) {
+  if (rateLimited(request, "booking", 5, 10 * 60_000))
+    return NextResponse.json({ error: "Troppe richieste, riprova tra qualche minuto." }, { status: 429 })
   try {
     const body = await request.json()
     const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "")

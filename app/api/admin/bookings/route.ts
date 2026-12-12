@@ -28,3 +28,10 @@ export const PATCH = adminRoute(async (request) => {
     emailed = await sendMail(booking.email, "Appuntamento annullato", `L'appuntamento del ${when} è stato annullato. Scrivici per fissarne un altro.`)
   return NextResponse.json({ success: true, emailed })
 })
+
+export const DELETE = adminRoute(async (request) => {
+  const { id } = await request.json()
+  await ensureSchema()
+  await sql`DELETE FROM bookings WHERE id = ${Number(id)}`
+  return NextResponse.json({ success: true })
+})

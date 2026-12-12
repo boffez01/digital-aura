@@ -1,169 +1,83 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { Slider } from "@/components/ui/slider"
-import { ArrowRight } from "lucide-react"
+import { useId, useState } from "react"
 import Link from "next/link"
 import { useLanguage } from "../contexts/language-context"
+import { btnPrimary, container, focusRing } from "./ui-kit"
+
+const WEEKS = 46 // settimane lavorative in un anno
+
+const copy = {
+  it: {
+    title: "Quanto ti costano oggi le attività manuali?",
+    intro: "Inserisci i tuoi numeri: il calcolo resta nel tuo browser, non viene inviato a nessuno.",
+    hours: "Ore a settimana su attività ripetitive", hoursHint: "Ricopiare dati, rispondere sempre alle stesse domande, fissare appuntamenti",
+    rate: "Costo orario di chi le svolge", missed: "Richieste perse al mese", missedHint: "Chiamate senza risposta, email lasciate indietro",
+    value: "Valore medio di un cliente", time: "Costo annuo del tempo", lost: "Valore annuo delle richieste perse",
+    note: `Stima indicativa: ore × costo orario × ${WEEKS} settimane, più richieste perse × valore × 12 mesi. Non è una promessa di risultato: in consulenza vediamo insieme quanto di questo si può automatizzare.`,
+    cta: "Parliamone in consulenza", h: "ore", m: "al mese",
+  },
+  en: {
+    title: "What do manual tasks cost you today?",
+    intro: "Enter your numbers: the calculation stays in your browser and is not sent anywhere.",
+    hours: "Hours per week on repetitive tasks", hoursHint: "Copying data, answering the same questions, booking appointments",
+    rate: "Hourly cost of whoever does them", missed: "Requests lost per month", missedHint: "Unanswered calls, emails left behind",
+    value: "Average value of a customer", time: "Yearly cost of the time", lost: "Yearly value of lost requests",
+    note: `Rough estimate: hours × hourly cost × ${WEEKS} weeks, plus lost requests × value × 12 months. Not a promise of results: in the consultation we look at how much of it can really be automated.`,
+    cta: "Let's talk about it", h: "hours", m: "per month",
+  },
+}
 
 export default function ROICalculatorSection() {
   const { language } = useLanguage()
+  const t = copy[language]
+  const id = useId()
+  const [hours, setHours] = useState(8)
+  const [rate, setRate] = useState(25)
+  const [missed, setMissed] = useState(4)
+  const [value, setValue] = useState(400)
+  const euro = (n: number) => new Intl.NumberFormat(language === "it" ? "it-IT" : "en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" } as unknown as Intl.NumberFormatOptions).format(n)
+  const timeCost = hours * rate * WEEKS
+  const lostValue = missed * value * 12
 
-  const [hoursPerWeek, setHoursPerWeek] = useState(10)
-  const [hourlyRate, setHourlyRate] = useState(25)
-  const [missedLeads, setMissedLeads] = useState(5)
-  const [leadValue, setLeadValue] = useState(500)
-
-  const [savings, setSavings] = useState(0)
-  const [revenueGained, setRevenueGained] = useState(0)
-  const [totalBenefit, setTotalBenefit] = useState(0)
-
-  useEffect(() => {
-    const weeklyCost = hoursPerWeek * hourlyRate
-    const yearlyCost = weeklyCost * 48
-
-    const recoveredLeads = missedLeads * 0.8
-    const yearlyRevenue = recoveredLeads * leadValue * 12
-
-    setSavings(yearlyCost)
-    setRevenueGained(yearlyRevenue)
-    setTotalBenefit(yearlyCost + yearlyRevenue)
-  }, [hoursPerWeek, hourlyRate, missedLeads, leadValue])
+  const slider = (key: string, label: string, hint: string | null, val: number, set: (n: number) => void, min: number, max: number, step: number, shown: string) => (
+    <div>
+      <div className="flex items-baseline justify-between gap-4">
+        <label htmlFor={`${id}-${key}`} className="font-semibold">{label}</label>
+        <output htmlFor={`${id}-${key}`} className="shrink-0 font-display text-lg font-semibold tabular-nums text-signal-soft">{shown}</output>
+      </div>
+      {hint && <p className="mt-0.5 text-sm text-haze">{hint}</p>}
+      <input id={`${id}-${key}`} type="range" min={min} max={max} step={step} value={val} onChange={(e) => set(Number(e.target.value))}
+        className={`mt-3 w-full accent-signal ${focusRing}`} />
+    </div>
+  )
 
   return (
-    <section className="py-20 px-4 bg-slate-900">
-      <div className="container mx-auto max-w-6xl">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            {language === "it" ? "Calcolatore ROI" : "ROI Calculator"}
-          </h2>
-          <p className="text-lg text-slate-400">
-            {language === "it"
-              ? "Scopri quanti soldi stai lasciando sul tavolo ogni anno."
-              : "Discover how much money you're leaving on the table each year."}
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
-          {/* INPUTS */}
-          <div className="space-y-8 bg-slate-800/50 p-8 rounded-2xl border border-slate-700">
-            <div>
-              <label className="text-white font-medium mb-4 block flex justify-between">
-                <span>
-                  {language === "it"
-                    ? "Ore perse a settimana in task manuali"
-                    : "Hours wasted per week on manual tasks"}
-                </span>
-                <span className="text-cyan-400">
-                  {hoursPerWeek} {language === "it" ? "ore" : "hrs"}
-                </span>
-              </label>
-              <Slider
-                value={[hoursPerWeek]}
-                onValueChange={(val) => setHoursPerWeek(val[0])}
-                max={40}
-                step={1}
-                className="py-4"
-              />
-              <p className="text-xs text-slate-500">
-                {language === "it"
-                  ? "Es: Data entry, preventivi, gestione agenda"
-                  : "E.g.: Data entry, quotes, calendar management"}
-              </p>
-            </div>
-
-            <div>
-              <label className="text-white font-medium mb-4 block flex justify-between">
-                <span>
-                  {language === "it" ? "Costo orario medio dipendente (€)" : "Average employee hourly cost (€)"}
-                </span>
-                <span className="text-cyan-400">€{hourlyRate}/h</span>
-              </label>
-              <Slider
-                value={[hourlyRate]}
-                onValueChange={(val) => setHourlyRate(val[0])}
-                max={100}
-                step={5}
-                className="py-4"
-              />
-            </div>
-
-            <div className="pt-4 border-t border-slate-700">
-              <label className="text-white font-medium mb-4 block flex justify-between">
-                <span>{language === "it" ? "Clienti/Chiamate perse al mese" : "Customers/Calls lost per month"}</span>
-                <span className="text-cyan-400">{missedLeads}</span>
-              </label>
-              <Slider
-                value={[missedLeads]}
-                onValueChange={(val) => setMissedLeads(val[0])}
-                max={50}
-                step={1}
-                className="py-4"
-              />
-              <p className="text-xs text-slate-500">
-                {language === "it"
-                  ? "Es: Chiamate a cui non rispondi, preventivi non inviati"
-                  : "E.g.: Unanswered calls, quotes not sent"}
-              </p>
-            </div>
-
-            <div>
-              <label className="text-white font-medium mb-2 block">
-                {language === "it" ? "Valore medio di un cliente (€)" : "Average customer value (€)"}
-              </label>
-              <Input
-                type="number"
-                value={leadValue}
-                onChange={(e) => setLeadValue(Number(e.target.value))}
-                className="bg-slate-900 border-slate-600 text-white"
-              />
-            </div>
+    <section aria-labelledby={`${id}-title`} className="bg-ink py-20 text-white md:py-24">
+      <div className={`${container} grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center`}>
+        <div>
+          <h2 id={`${id}-title`} className="max-w-xl text-balance font-display text-3xl font-bold tracking-tight md:text-4xl">{t.title}</h2>
+          <p className="mt-3 max-w-xl text-haze">{t.intro}</p>
+          <div className="mt-8 space-y-7">
+            {slider("hours", t.hours, t.hoursHint, hours, setHours, 1, 40, 1, `${hours} ${t.h}`)}
+            {slider("rate", t.rate, null, rate, setRate, 10, 80, 1, `${euro(rate)}/h`)}
+            {slider("missed", t.missed, t.missedHint, missed, setMissed, 0, 40, 1, `${missed} ${t.m}`)}
+            {slider("value", t.value, null, value, setValue, 50, 5000, 50, euro(value))}
           </div>
-
-          {/* RESULTS */}
-          <Card className="bg-gradient-to-br from-blue-900 to-slate-900 border-blue-500/30 overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-32 bg-blue-500/10 blur-3xl rounded-full"></div>
-            <CardContent className="p-8 relative z-10 text-center flex flex-col justify-center h-full min-h-[400px]">
-              <h3 className="text-xl text-slate-300 mb-2">
-                {language === "it" ? "Potenziale Annuo Sprecato" : "Annual Wasted Potential"}
-              </h3>
-              <div className="text-5xl md:text-6xl font-bold text-white mb-8 tracking-tight">
-                €{totalBenefit.toLocaleString("it-IT")}
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 mb-8">
-                <div className="bg-slate-800/50 p-4 rounded-xl">
-                  <p className="text-sm text-slate-400 mb-1">{language === "it" ? "Costi Sprechi" : "Wasted Costs"}</p>
-                  <p className="text-2xl font-bold text-red-400">€{savings.toLocaleString("it-IT")}</p>
-                </div>
-                <div className="bg-slate-800/50 p-4 rounded-xl">
-                  <p className="text-sm text-slate-400 mb-1">
-                    {language === "it" ? "Mancato Incasso" : "Lost Revenue"}
-                  </p>
-                  <p className="text-2xl font-bold text-yellow-400">€{revenueGained.toLocaleString("it-IT")}</p>
-                </div>
-              </div>
-
-              <p className="text-slate-300 mb-8">
-                {language === "it"
-                  ? "Con un investimento una tantum, puoi recuperare questo capitale e automatizzare la tua azienda per sempre."
-                  : "With a one-time investment, you can recover this capital and automate your business forever."}
-              </p>
-
-              <Link href="/appointments">
-                <Button
-                  size="lg"
-                  className="w-full bg-white text-blue-900 hover:bg-blue-50 font-bold text-lg py-6 shadow-xl"
-                >
-                  {language === "it" ? "Smetti di Perdere Soldi" : "Stop Losing Money"}{" "}
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
+        </div>
+        <div className="rounded-2xl bg-white p-7 text-ink md:p-9" aria-live="polite">
+          <dl className="space-y-6">
+            <div>
+              <dt className="text-[#475569]">{t.time}</dt>
+              <dd className="font-display text-4xl font-bold tabular-nums md:text-5xl">{euro(timeCost)}</dd>
+            </div>
+            <div className="border-t border-line pt-6">
+              <dt className="text-[#475569]">{t.lost}</dt>
+              <dd className="font-display text-4xl font-bold tabular-nums md:text-5xl">{euro(lostValue)}</dd>
+            </div>
+          </dl>
+          <p className="mt-6 text-sm leading-relaxed text-[#475569]">{t.note}</p>
+          <Link href="/appointments" className={`${btnPrimary} mt-6 w-full`}>{t.cta}</Link>
         </div>
       </div>
     </section>

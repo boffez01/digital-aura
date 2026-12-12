@@ -16,7 +16,7 @@ export async function sendMail(to: string, subject: string, text: string, ics?: 
         to: [to],
         reply_to: process.env.NOTIFY_EMAIL || SITE_EMAIL,
         subject,
-        text,
+        text: `${text}\n\n--\nPraxis Futura · Via dei Mille 5, Brescia · P.IVA 04799870987\nhttps://www.praxisfutura.com · Privacy: https://www.praxisfutura.com/privacy`,
         attachments: ics ? [{ filename: "appuntamento.ics", content: Buffer.from(ics).toString("base64") }] : undefined,
       }),
     })

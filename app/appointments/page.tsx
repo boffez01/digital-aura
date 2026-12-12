@@ -1,14 +1,17 @@
 "use client"
 
 import { useEffect, useState, type FormEvent } from "react"
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3"
+import Link from "next/link"
+import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha-client"
 import { useLanguage } from "@/app/contexts/language-context"
 import Navbar from "@/app/components/navbar"
+import Footer from "@/app/components/footer"
+import { SERVICES } from "@/lib/site"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 const copy = {
   it: {
-    title: "Prenota una Consulenza",
+    title: "Prenota una consulenza gratuita",
     intro: "Indica quando preferisci: ti scriviamo per confermare.",
     name: "Nome e cognome",
     email: "Email",
@@ -34,10 +37,13 @@ const copy = {
     optional: "facoltativo",
     pickTime: "Scegli giorno e orario prima di inviare.",
     prev: "Mese precedente",
+    privacy: "Usiamo i tuoi dati solo per gestire l'appuntamento.",
+    privacyLink: "Leggi l'informativa privacy",
+    recaptcha: "Modulo protetto da Google reCAPTCHA: si applicano privacy e termini di Google.",
     next: "Mese successivo",
   },
   en: {
-    title: "Book a Consultation",
+    title: "Book a free consultation",
     intro: "Tell us when suits you: we will email you to confirm.",
     name: "Full name",
     email: "Email",
@@ -63,11 +69,13 @@ const copy = {
     optional: "optional",
     pickTime: "Pick a day and time before sending.",
     prev: "Previous month",
+    privacy: "We only use your details to manage the appointment.",
+    privacyLink: "Read the privacy notice",
+    recaptcha: "Protected by Google reCAPTCHA: Google's privacy policy and terms apply.",
     next: "Next month",
   },
 }
 
-const SERVICES = ["AI Automation", "Intelligent Chatbots", "Web Development", "AI Marketing"]
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A9BD8]"
 const field = `mt-1 w-full rounded-lg border border-[#CBD6E2] bg-white px-3 py-3 text-base text-[#0B1F33] ${focus}`
@@ -76,7 +84,6 @@ const pad = (n: number) => String(n).padStart(2, "0")
 
 export default function AppointmentsPage() {
   const { language } = useLanguage()
-  const { executeRecaptcha } = useGoogleReCaptcha()
   const lang = language === "it" ? "it" : "en"
   const t = copy[lang]
   const locale = lang === "it" ? "it-IT" : "en-GB"
@@ -114,10 +121,9 @@ export default function AppointmentsPage() {
     const form = event.currentTarget
     if (!day || !slot) return setStatus("missing")
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>
-    if (!executeRecaptcha) return setStatus("error")
     setStatus("sending")
     try {
-      const recaptchaToken = await executeRecaptcha("appointment")
+      const recaptchaToken = await getRecaptchaToken("appointment")
       const response = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -151,10 +157,10 @@ export default function AppointmentsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#F4F7FA] text-[#0B1F33]">
       <Navbar />
-      <main className="flex-grow">
-        <header className="bg-[#0B1F33] px-4 pb-28 pt-28 text-white">
+      <main id="main" className="flex-grow">
+        <header className="bg-[#0B1F33] px-4 pb-28 pt-14 text-white md:pt-16">
           <div className="mx-auto max-w-5xl">
-            <h1 className="text-balance text-3xl font-bold tracking-tight md:text-5xl">{t.title}</h1>
+            <h1 className="text-balance font-display text-3xl font-bold tracking-tight [font-stretch:108%] md:text-5xl">{t.title}</h1>
             <p className="mt-3 max-w-xl text-pretty text-lg text-[#A9BCD0]">{t.lead}</p>
             <ol className="mt-6 flex flex-col gap-3 text-sm md:flex-row md:gap-8">
               {t.steps.map((step, i) => (
@@ -168,7 +174,7 @@ export default function AppointmentsPage() {
         </header>
 
         <div className="mx-auto -mt-16 max-w-5xl px-4 pb-16">
-          <form onSubmit={handleSubmit} className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-xl shadow-[#0B1F33]/10">
+          <form onSubmit={handleSubmit} onFocus={() => loadRecaptcha().catch(() => {})} className="overflow-hidden rounded-2xl border border-[#DCE4EC] bg-white shadow-xl shadow-[#0B1F33]/10">
             {status === "ok" ? (
               <p role="status" className="px-6 py-20 text-center text-xl font-semibold">{t.ok}</p>
             ) : (
@@ -178,10 +184,10 @@ export default function AppointmentsPage() {
                     <legend className={heading}>{t.service}</legend>
                     <div className="grid grid-cols-2 gap-2">
                       {SERVICES.map((service, i) => (
-                        <label key={service} className="cursor-pointer">
-                          <input type="radio" name="service" value={service} defaultChecked={i === 0} className="peer sr-only" />
+                        <label key={service.slug} className="cursor-pointer">
+                          <input type="radio" name="service" value={service.it} defaultChecked={i === 0} className="peer sr-only" />
                           <span className="flex h-full items-center rounded-lg border border-[#CBD6E2] px-3 py-3 text-sm font-medium peer-checked:border-[#08569C] peer-checked:bg-[#EAF4FC] peer-checked:text-[#08569C] peer-focus-visible:outline-2 peer-focus-visible:outline-[#0A9BD8]">
-                            {service}
+                            {service[lang]}
                           </span>
                         </label>
                       ))}
@@ -202,7 +208,7 @@ export default function AppointmentsPage() {
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center">
                       {[0, 1, 2, 3, 4, 5, 6].map((n) => (
-                        <span key={n} aria-hidden className="pb-1 text-xs text-[#64748B]">{format(new Date(Date.UTC(2024, 0, 1 + n, 12)), { weekday: "short" })}</span>
+                        <span key={n} aria-hidden className="pb-1 text-xs text-[#475569]">{format(new Date(Date.UTC(2024, 0, 1 + n, 12)), { weekday: "short" })}</span>
                       ))}
                       {today && Array.from({ length }, (_, i) => {
                         const value = `${month.year}-${pad(month.index + 1)}-${pad(i + 1)}`
@@ -211,7 +217,7 @@ export default function AppointmentsPage() {
                         return (
                           <button key={value} type="button" disabled={off} aria-pressed={day === value} aria-label={format(utc(i + 1), { weekday: "long", day: "numeric", month: "long" })}
                             onClick={() => { setDay(value); setStatus("idle") }} style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
-                            className={`aspect-square rounded-lg text-sm tabular-nums ${focus} ${day === value ? "bg-[#08569C] font-semibold text-white" : off ? "text-[#B6C2D0]" : "bg-[#F4F7FA] font-medium hover:bg-[#DCEEFA]"}`}>
+                            className={`aspect-square rounded-lg text-sm tabular-nums ${focus} ${day === value ? "bg-[#08569C] font-semibold text-white" : off ? "text-[#8a9aab]" : "bg-[#F4F7FA] font-medium hover:bg-[#DCEEFA]"}`}>
                             {i + 1}
                           </button>
                         )
@@ -224,7 +230,7 @@ export default function AppointmentsPage() {
                   <div aria-live="polite">
                     <div className="mb-3 flex items-baseline justify-between gap-3">
                       <h2 className="text-lg font-semibold first-letter:uppercase">{day ? format(new Date(`${day}T12:00:00Z`), { weekday: "long", day: "numeric", month: "long" }) : t.time}</h2>
-                      <span className="text-sm text-[#64748B]">{t.zone}</span>
+                      <span className="text-sm text-[#475569]">{t.zone}</span>
                     </div>
                     {!day ? (
                       <p className="rounded-lg border border-dashed border-[#CBD6E2] px-4 py-6 text-sm text-[#64748B]">{t.pickDay}</p>
@@ -236,7 +242,7 @@ export default function AppointmentsPage() {
                       [[t.morning, slots.filter((s) => s < "13:00")], [t.afternoon, slots.filter((s) => s >= "13:00")]].map(([label, list]) =>
                         list.length ? (
                           <div key={String(label)} className="mb-3">
-                            <p className="mb-1.5 text-sm text-[#64748B]">{label}</p>
+                            <p className="mb-1.5 text-sm text-[#475569]">{label}</p>
                             <div className="grid grid-cols-4 gap-2">
                               {(list as string[]).map((s) => (
                                 <button key={s} type="button" aria-pressed={slot === s} onClick={() => { setSlot(s); setStatus("idle") }}
@@ -258,6 +264,9 @@ export default function AppointmentsPage() {
                     <label className="block">{t.phone} <span className="font-normal text-[#64748B]">({t.optional})</span><input name="phone" type="tel" autoComplete="tel" className={field} /></label>
                     <label className="block">{t.notes} <span className="font-normal text-[#64748B]">({t.optional})</span><textarea name="notes" rows={3} className={field} /></label>
                   </div>
+                  <p className="mt-4 text-sm leading-relaxed text-[#475569]">
+                    {t.privacy} <Link href="/privacy" className="font-medium text-[#08569C] underline">{t.privacyLink}</Link>. {t.recaptcha}
+                  </p>
                   <button type="submit" disabled={status === "sending"} className={`mt-5 w-full rounded-lg bg-[#08569C] px-4 py-3.5 font-semibold text-white hover:bg-[#06457D] disabled:opacity-50 ${focus}`}>
                     {status === "sending" ? t.sending : slot ? `${t.send}: ${day.slice(8)}/${day.slice(5, 7)}, ${slot}` : t.send}
                   </button>
@@ -270,6 +279,7 @@ export default function AppointmentsPage() {
           </form>
         </div>
       </main>
+      <Footer />
     </div>
   )
 }

@@ -1,28 +1,12 @@
 import type React from "react"
-import type { Metadata } from "next"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "AI Marketing e Ottimizzazione - Praxis Futura",
-  description:
-    "Potenzia le tue campagne marketing con l'intelligenza artificiale. Analisi predittive, targeting intelligente e ROI migliorato.",
-  keywords: [
-    "AI marketing",
-    "marketing automation",
-    "intelligenza artificiale marketing",
-    "digital marketing AI",
-    "campagne ottimizzate",
-  ],
-  openGraph: {
-    title: "AI Marketing e Ottimizzazione - Praxis Futura",
-    description: "Potenzia le tue campagne marketing con l'intelligenza artificiale.",
-    type: "website",
-  },
-}
+export const metadata = pageMeta({
+  title: "Marketing con l'intelligenza artificiale",
+  description: "Contenuti, email di follow-up e messaggi automatici per restare in contatto con i clienti, sempre con la tua approvazione prima della pubblicazione.",
+  path: "/services/ai-marketing",
+})
 
-export default function AIMarketingLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children
 }

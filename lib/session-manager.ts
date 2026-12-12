@@ -198,19 +198,4 @@ export class SessionManager {
     }
   }
 
-  async cleanupOldSessions(olderThanHours = 24): Promise<number> {
-    try {
-      const result = await sql`
-        DELETE FROM chat_sessions 
-        WHERE updated_at < NOW() - INTERVAL '${olderThanHours} hours'
-        RETURNING session_id
-      `
-
-      console.log(`🧹 Cleaned up ${result.length} old sessions`)
-      return result.length
-    } catch (error) {
-      console.error("❌ Error cleaning up old sessions:", error)
-      return 0
-    }
-  }
 }

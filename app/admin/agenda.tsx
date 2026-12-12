@@ -175,6 +175,12 @@ export default function Agenda({ bookings, blocked, run }: { bookings: Booking[]
               <button type="button" className={danger} onClick={() => confirm(`Annullare l'appuntamento con ${open.name}?`) && setStatus(open, "cancelled", "Appuntamento annullato")}>Annulla appuntamento</button>
             </div>
           )}
+          <div className="mt-8 border-t border-[#DCE4EC] pt-4">
+            <p className="text-sm text-[#475569]">Usa l'eliminazione solo se il cliente chiede la cancellazione dei suoi dati.</p>
+            <button type="button" className={`${danger} mt-2`} onClick={async () => {
+              if (confirm(`Eliminare definitivamente i dati della prenotazione di ${open.name}? Non si può annullare.`) && (await run("bookings", "DELETE", { id: open.id }, "Prenotazione eliminata"))) setOpenId(null)
+            }}>Elimina dati della prenotazione</button>
+          </div>
         </Drawer>
       )}
     </div>

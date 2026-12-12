@@ -3,44 +3,49 @@ import { GeminiAI } from "@/lib/gemini-ai"
 import { BookingFlow } from "@/lib/booking-flow"
 import { SupportFlow } from "@/lib/support-flow"
 import { neon } from "@neondatabase/serverless"
+import { rateLimited } from "@/lib/rate-limit"
 
 const sql = neon(process.env.DATABASE_URL!)
 const geminiAI = new GeminiAI()
 
 const KNOWLEDGE_BASE = `
 CHI SIAMO:
-Praxis Futura è un'agenzia specializzata in Automazione AI e Sviluppo Web per PMI italiane.
-Mission: Eliminare il lavoro manuale ripetitivo attraverso l'AI per aumentare efficienza e profitti.
+Praxis Futura, con sede in Via dei Mille 5, Brescia (P.IVA 04799870987), realizza chatbot, automazioni e siti web per piccole e medie imprese. Chi segue la consulenza è chi sviluppa la soluzione.
 
-SERVIZI OFFERTI:
-1. 🤖 AI Automation - Automazione completa di processi aziendali
-2. 💬 Chatbot Intelligenti - Assistenti AI 24/7 per siti web e customer service
-3. 🌐 Web Development - Siti web moderni e applicazioni ad alta conversione
-4. 📈 AI Marketing - Campagne marketing automatizzate e ottimizzate con AI
+SERVIZI:
+1. Chatbot e assistenti AI per sito, WhatsApp e telefono
+2. Automazione dei processi (collegare email, fogli di calcolo, gestionali, CRM)
+3. Siti web (aziendali, con prenotazioni, negozi online, applicazioni web)
+4. Marketing con l'AI (piano editoriale, bozze, email automatiche), sempre con approvazione del cliente
+
+COME SI LAVORA:
+- Consulenza gratuita di 30 minuti, senza impegno, prenotabile su https://www.praxisfutura.com/appointments o scrivendo "prenota" in questa chat
+- Poi preventivo scritto con attività, tempi e prezzo finale; i costi di servizi esterni sono indicati a parte
+- Non si inizia nulla senza conferma scritta del cliente
 
 PREZZI:
-I prezzi variano in base alla complessità e alle esigenze specifiche del progetto.
-**Spingi sempre l'utente a prenotare una consulenza gratuita di 15 minuti per valutarlo insieme?**
+Dipendono dal progetto. Non dare cifre, sconti o tempi precisi: rimanda alla consulenza gratuita e al preventivo scritto.
 
 CONTATTI:
 - Email: info@praxisfutura.com
-- Sito: https://praxisfutura.com
-- Orari: Lunedì-Venerdì 9:00-18:00
-
-REGOLE DI COMPORTAMENTO:
-- Rispondi SEMPRE nella lingua dell'utente (italiano o inglese)
-- Sii conciso, professionale e orientato al risultato
-- Se chiedono prezzi esatti: "Il prezzo dipende dalle specifiche del progetto. Possiamo fissare una call gratuita di 15 minuti per valutarlo insieme?"
-- Se chiedono servizi che NON offriamo: Rispondi onestamente che non li forniamo e riporta il focus sui nostri 4 servizi principali
-- Obiettivo principale: portare l'utente a prenotare una consulenza gratuita
+- Telefono: +39 350 021 6480 (lunedì-venerdì 9:00-18:00)
+- Privacy: https://www.praxisfutura.com/privacy
 `
 
 export async function POST(request: NextRequest) {
   try {
-    const { message, sessionId } = await request.json()
+    // Le conversazioni restano al massimo 24 ore, come scritto nell'informativa privacy
+    await sql`DELETE FROM chat_sessions WHERE created_at < NOW() - INTERVAL '24 hours'`.catch(() => {})
+    if (rateLimited(request, "chat", 30, 10 * 60_000))
+      return NextResponse.json({ error: "Troppi messaggi, riprova tra qualche minuto." }, { status: 429 })
+    const body = await request.json()
+    // Messaggi lunghi al massimo 1000 caratteri: limita costi e tentativi di manipolare l'AI
+    const message = typeof body.message === "string" ? body.message.trim().slice(0, 1000) : ""
+    // Accetta solo identificativi di sessione casuali e ben formati
+    const sessionId = typeof body.sessionId === "string" && /^session_[A-Za-z0-9_-]{16,80}$/.test(body.sessionId) ? body.sessionId : ""
     if (!message) return NextResponse.json({ error: "Message required" }, { status: 400 })
 
-    const currentSessionId = sessionId || `session_${Date.now()}`
+    const currentSessionId = sessionId || `session_${crypto.randomUUID()}`
 
     // Recupera o Crea Sessione nel DB
     let sessionData = await sql`

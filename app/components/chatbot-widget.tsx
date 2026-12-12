@@ -51,8 +51,15 @@ export default function ChatbotWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   // Genera session ID
+  // Le pagine possono aprire la chat (es. "Prova l'assistente")
   useEffect(() => {
-    const newSessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+    const open = () => setIsOpen(true)
+    window.addEventListener("open-chatbot", open)
+    return () => window.removeEventListener("open-chatbot", open)
+  }, [])
+
+  useEffect(() => {
+    const newSessionId = `session_${crypto.randomUUID()}`
     setSessionId(newSessionId)
   }, [])
 
@@ -264,24 +271,12 @@ export default function ChatbotWidget() {
   }
 
   const getHeaderColor = () => {
-    if (bookingMode) {
-      return "bg-gradient-to-r from-green-500 via-green-600 to-green-700"
-    }
-    if (supportMode.active) {
-      return "bg-gradient-to-r from-red-500 via-red-600 to-red-700 animate-pulse"
-    }
-    return "bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-700"
+    if (bookingMode) return "bg-[#0a6b45]"
+    if (supportMode.active) return "bg-[#9b1c1c]"
+    return "bg-brand"
   }
 
-  const getFloatingButtonColor = () => {
-    if (bookingMode) {
-      return "bg-gradient-to-r from-green-500 via-green-600 to-green-700 hover:from-green-600 hover:via-green-700 hover:to-green-800"
-    }
-    if (supportMode.active) {
-      return "bg-gradient-to-r from-red-500 via-red-600 to-red-700 hover:from-red-600 hover:via-red-700 hover:to-red-800 animate-pulse"
-    }
-    return "bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-700 hover:from-cyan-600 hover:via-blue-700 hover:to-indigo-800 animate-pulse hover:animate-none"
-  }
+  const getFloatingButtonColor = () => "bg-brand hover:bg-brand-deep"
 
   const getFloatingButtonIcon = () => {
     if (bookingMode) {
@@ -304,12 +299,13 @@ export default function ChatbotWidget() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-4 z-50 md:bottom-6 md:right-6">
       {/* Pulsante fluttuante */}
       {!isOpen && (
         <Button
           onClick={() => setIsOpen(true)}
-          className={`w-16 h-16 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 ${getFloatingButtonColor()} text-white`}
+          aria-label={currentLanguage === "en" ? "Open chat with the AI assistant" : "Apri la chat con l'assistente AI"}
+          className={`h-14 w-14 rounded-full shadow-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal ${getFloatingButtonColor()} text-white`}
         >
           {getFloatingButtonIcon()}
         </Button>
@@ -318,7 +314,7 @@ export default function ChatbotWidget() {
       {/* Widget chat */}
       {isOpen && (
         <Card
-          className={`${isExpanded ? "w-[50vw] h-[calc(100vh-3rem)]" : "w-96 h-[600px]"} ${
+          className={`${isExpanded ? "w-[calc(100vw-2rem)] md:w-[50vw] h-[calc(100dvh-2rem)]" : "w-[calc(100vw-2rem)] sm:w-96 h-[min(600px,calc(100dvh-2rem))]"} ${
             isMinimized ? "!h-16" : ""
           } bg-slate-800 shadow-2xl border-0 rounded-2xl overflow-hidden transition-all duration-300`}
         >
@@ -410,33 +406,33 @@ export default function ChatbotWidget() {
               {/* Quick actions - appears AFTER header */}
               <div className="flex-shrink-0 p-4 bg-slate-800 border-b border-slate-700">
                 <div className="flex items-center mb-3">
-                  <span className="text-sm font-semibold text-slate-300">🚀 {t.quickActions}</span>
+                  <span className="text-sm font-semibold text-slate-300">{t.quickActions}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Button
                     onClick={() => handleQuickAction("services")}
-                    className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2"
+                    className="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
                   >
                     <Settings className="w-4 h-4" />
                     <span>{t.services}</span>
                   </Button>
                   <Button
                     onClick={() => handleQuickAction("faq")}
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2"
+                    className="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
                   >
                     <HelpCircle className="w-4 h-4" />
                     <span>{t.faq}</span>
                   </Button>
                   <Button
                     onClick={() => handleQuickAction("book")}
-                    className="bg-green-600 hover:bg-green-700 text-white text-sm font-medium py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2"
+                    className="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
                   >
                     <Calendar className="w-4 h-4" />
                     <span>{t.book}</span>
                   </Button>
                   <Button
                     onClick={() => handleQuickAction("support")}
-                    className="bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2"
+                    className="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2"
                   >
                     <Headphones className="w-4 h-4" />
                     <span>{t.support}</span>
@@ -510,17 +506,26 @@ export default function ChatbotWidget() {
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyPress={handleKeyPress}
                     placeholder={t.placeholder}
+                    aria-label={t.placeholder}
+                    maxLength={1000}
                     className="flex-1 border border-slate-600 focus:border-cyan-500 rounded-full px-4 py-2 bg-slate-700 text-white"
                     disabled={isLoading}
                   />
                   <Button
                     onClick={() => sendMessage()}
                     disabled={!inputValue.trim() || isLoading}
+                    aria-label={currentLanguage === "en" ? "Send" : "Invia"}
                     className="bg-cyan-600 hover:bg-cyan-700 text-white rounded-full px-4 py-2 shadow-md hover:shadow-lg transition-all duration-200"
                   >
                     <Send className="w-4 h-4" />
                   </Button>
                 </div>
+                <p className="mt-2 text-xs leading-snug text-slate-300">
+                  {currentLanguage === "en"
+                    ? "AI assistant: answers may contain errors. Don't share sensitive data. "
+                    : "Assistente AI: le risposte possono contenere errori. Non inserire dati sensibili. "}
+                  <a href="/privacy" className="underline hover:text-white">{currentLanguage === "en" ? "Privacy" : "Privacy"}</a>
+                </p>
               </div>
             </div>
           )}

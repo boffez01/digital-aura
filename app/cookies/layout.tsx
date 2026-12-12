@@ -1,24 +1,12 @@
 import type React from "react"
-import type { Metadata } from "next"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Cookie Policy - Praxis Futura",
-  description:
-    "Informazioni sull'utilizzo dei cookie sul sito Praxis Futura. Gestisci le tue preferenze e scopri come utilizziamo i cookie.",
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
-  },
-}
+export const metadata = pageMeta({
+  title: "Cookie policy",
+  description: "Quali cookie e strumenti simili usa il sito praxisfutura.com e come gestire le tue scelte.",
+  path: "/cookies",
+})
 
-export default function CookiesLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children
 }

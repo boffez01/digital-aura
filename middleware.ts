@@ -3,15 +3,24 @@ import type { NextRequest } from "next/server"
 
 const PROTECTED = ["/admin", "/api/admin", "/api/notifications"]
 
+/** Confronto che impiega sempre lo stesso tempo, per non dare indizi sulla password. */
+function sameText(a: string, b: string) {
+  let diff = a.length ^ b.length
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0)
+  return diff === 0
+}
+
 function isAuthorized(request: NextRequest) {
   const password = process.env.ADMIN_PASSWORD
   if (!password) return false
-  return request.headers.get("authorization") === `Basic ${btoa(`admin:${password}`)}`
+  return sameText(request.headers.get("authorization") || "", `Basic ${btoa(`admin:${password}`)}`)
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname.toLowerCase()
   if (PROTECTED.some((p) => path === p || path.startsWith(`${p}/`)) && !isAuthorized(request)) {
+    // Dopo una password sbagliata si aspetta: rallenta chi prova password a raffica
+    if (request.headers.get("authorization")) await new Promise((resolve) => setTimeout(resolve, 1500))
     return new NextResponse("Accesso riservato", {
       status: 401,
       headers: { "WWW-Authenticate": 'Basic realm="Gestionale"' },

@@ -9,7 +9,7 @@ export const SLOTS = [9, 10, 11, 14, 15, 16, 17].flatMap((h) => {
   return [`${hour}:00`, `${hour}:30`]
 })
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "https://praxisfutura.com"
+const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "https://www.praxisfutura.com"
 
 /** Data e ora attuali in Italia, come "AAAA-MM-GG HH:MM" (il server lavora in UTC). */
 function nowInItaly() {

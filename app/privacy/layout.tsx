@@ -1,24 +1,12 @@
 import type React from "react"
-import type { Metadata } from "next"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Privacy Policy - Praxis Futura",
-  description:
-    "Informativa sulla privacy e trattamento dei dati personali. Scopri come Praxis Futura protegge le tue informazioni secondo il GDPR.",
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
-  },
-}
+export const metadata = pageMeta({
+  title: "Informativa privacy",
+  description: "Come Praxis Futura tratta i dati personali di chi visita il sito, scrive o prenota una consulenza.",
+  path: "/privacy",
+})
 
-export default function PrivacyLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children
 }

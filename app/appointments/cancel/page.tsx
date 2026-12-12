@@ -17,7 +17,7 @@ export default function CancelPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0B1F33] p-4">
+    <main id="main" className="flex min-h-screen items-center justify-center bg-[#0B1F33] p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center text-[#0B1F33]">
         <h1 className="text-balance text-2xl font-bold">Annulla appuntamento</h1>
         <p className="mt-1 text-[#64748B]">Cancel appointment</p>

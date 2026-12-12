@@ -1,86 +1,38 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { neon } from "@neondatabase/serverless"
-import { ensureSchema } from "@/lib/db"
+import { sql, ensureSchema } from "@/lib/db"
 import { notifyOwner } from "@/lib/mail"
-
-const sql = neon(process.env.DATABASE_URL!)
+import { verifyRecaptcha } from "@/lib/recaptcha"
+import { rateLimited } from "@/lib/rate-limit"
 
 export async function POST(request: NextRequest) {
+  if (rateLimited(request, "contact", 5, 10 * 60_000))
+    return NextResponse.json({ error: "Troppe richieste, riprova tra qualche minuto." }, { status: 429 })
   try {
-    console.log("🚀 Contact API called")
-
     const body = await request.json()
-    
-    const { name, email, phone, company, service_type, message, recaptchaToken } = body
-
-    if (!recaptchaToken) {
-      console.log("❌ Missing reCAPTCHA token")
-      return NextResponse.json({ error: "Verifica reCAPTCHA mancante" }, { status: 400 })
+    const text = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "")
+    const data = {
+      name: text(body.name, 120),
+      email: text(body.email, 200),
+      phone: text(body.phone, 40),
+      company: text(body.company, 160),
+      service: text(body.service_type, 100),
+      message: text(body.message, 4000),
     }
-
-    // Verify reCAPTCHA token with Google
-    const verifyUrl = `https://www.google.com/recaptcha/api/siteverify?secret=${process.env.RECAPTCHA_SECRET_KEY}&response=${recaptchaToken}`
-    const recaptchaRes = await fetch(verifyUrl, { method: "POST" })
-    const recaptchaJson = await recaptchaRes.json()
-
-    console.log("🔒 reCAPTCHA verification:", recaptchaJson)
-
-    if (!recaptchaJson.success || recaptchaJson.score < 0.5) {
-      console.error("❌ Bot detected or low score:", recaptchaJson)
-      return NextResponse.json({ error: "Verifica di sicurezza fallita" }, { status: 400 })
-    }
-
-    // Validation
-    if (!name || !email || !message) {
-      console.log("❌ Missing required fields")
+    if (!(await verifyRecaptcha(body.recaptchaToken)))
+      return NextResponse.json({ error: "Verifica di sicurezza non riuscita" }, { status: 400 })
+    if (!data.name || !data.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
       return NextResponse.json({ error: "Nome, email e messaggio sono obbligatori" }, { status: 400 })
-    }
-
-    // Email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
-      console.log("❌ Invalid email format")
-      return NextResponse.json({ error: "Formato email non valido" }, { status: 400 })
-    }
 
     await ensureSchema()
-    console.log("💾 Saving to database...")
-
-    // Insert into database
-    await sql`
-      INSERT INTO contacts (
-        name, 
-        email, 
-        phone, 
-        company, 
-        service_type, 
-        message, 
-        status,
-        created_at
-      )
-      VALUES (
-        ${name.trim()},
-        ${email.trim()},
-        ${phone?.trim() || null},
-        ${company?.trim() || null},
-        ${service_type || null},
-        ${message.trim()},
-        'pending',
-        NOW()
-      )
-    `
-
+    await sql`INSERT INTO contacts (name, email, phone, company, service_type, message, status, created_at)
+      VALUES (${data.name}, ${data.email}, ${data.phone || null}, ${data.company || null}, ${data.service || null}, ${data.message}, 'pending', NOW())`
     await notifyOwner(
-      `Nuovo contatto: ${name}`,
-      `Nome: ${name}\nEmail: ${email}\nTelefono: ${phone || "-"}\nAzienda: ${company || "-"}\nServizio: ${service_type || "-"}\n\n${message}`,
+      `Nuovo contatto: ${data.name}`,
+      `Nome: ${data.name}\nEmail: ${data.email}\nTelefono: ${data.phone || "-"}\nAzienda: ${data.company || "-"}\nServizio: ${data.service || "-"}\n\n${data.message}`,
     )
-
-    return NextResponse.json({
-      success: true,
-      message: "Messaggio inviato con successo!",
-    })
+    return NextResponse.json({ success: true })
   } catch (error) {
-    console.error("❌ Contact API Error:", error)
-    return NextResponse.json({ error: "Errore interno del server" }, { status: 500 })
+    console.error("Errore modulo contatti:", error)
+    return NextResponse.json({ error: "Errore interno" }, { status: 500 })
   }
 }

@@ -70,7 +70,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-dvh bg-[#F4F7FA] text-[#0B1F33] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <header className="flex flex-wrap items-center gap-3 bg-[#0B1F33] px-4 py-3 text-white lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:items-stretch lg:gap-8 lg:p-5">
-        <Image src="/praxis-futura-logo-white.png" alt="Praxis Futura" width={190} height={32} className="h-6 w-auto object-contain object-left brightness-0 invert lg:h-auto lg:w-full" priority />
+        <Image src="/praxis-futura-logo-white.png" alt="Praxis Futura" width={720} height={63} className="h-6 w-auto object-contain object-left lg:h-auto lg:w-full" priority />
         <nav aria-label="Sezioni" className="order-last flex w-full gap-1 lg:order-none lg:flex-col">
           {nav.map((item) => (
             <button key={item.id} type="button" onClick={() => setTab(item.id)} aria-current={tab === item.id ? "page" : undefined}

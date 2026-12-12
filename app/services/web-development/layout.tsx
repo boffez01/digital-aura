@@ -1,22 +1,12 @@
 import type React from "react"
-import type { Metadata } from "next"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Sviluppo Web Professionale - Praxis Futura",
-  description:
-    "Crea siti web moderni, veloci e ottimizzati SEO. Sviluppo su misura con tecnologie all'avanguardia per far crescere il tuo business online.",
-  keywords: ["sviluppo web", "siti web professionali", "web development", "Next.js", "React", "siti responsive"],
-  openGraph: {
-    title: "Sviluppo Web Professionale - Praxis Futura",
-    description: "Crea siti web moderni, veloci e ottimizzati SEO.",
-    type: "website",
-  },
-}
+export const metadata = pageMeta({
+  title: "Siti web per aziende e professionisti",
+  description: "Siti veloci, chiari e facili da aggiornare, con prenotazioni online, moduli collegati al gestionale e privacy a norma. Preventivo scritto prima di iniziare.",
+  path: "/services/web-development",
+})
 
-export default function WebDevelopmentLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children
 }

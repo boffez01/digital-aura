@@ -36,6 +36,14 @@ const nextConfig = {
     ]
   },
   compress: true,
+  // Pagine tolte: chi arriva da vecchi link va alla home
+  async redirects() {
+    return [
+      { source: '/blog', destination: '/', permanent: true },
+      { source: '/blog/:slug*', destination: '/', permanent: true },
+      { source: '/chatbot', destination: '/services/chatbot', permanent: true },
+    ]
+  },
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
   },

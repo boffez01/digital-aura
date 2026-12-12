@@ -1,32 +1,12 @@
 import type React from "react"
-import type { Metadata } from "next"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Prenota Consulenza Gratuita - Praxis Futura",
-  description:
-    "Prenota una consulenza gratuita con i nostri esperti di AI e sviluppo web. Scopri come possiamo aiutare la tua azienda a crescere.",
-  keywords: [
-    "consulenza AI",
-    "consulenza sviluppo web",
-    "prenotazione consulenza",
-    "meeting online",
-    "consulenza gratuita",
-  ],
-  robots: {
-    index: false,
-    follow: false,
-  },
-  openGraph: {
-    title: "Prenota Consulenza Gratuita - Praxis Futura",
-    description: "Prenota una consulenza gratuita con i nostri esperti di AI e sviluppo web.",
-    type: "website",
-  },
-}
+export const metadata = pageMeta({
+  title: "Prenota una consulenza gratuita",
+  description: "Scegli giorno e orario per una consulenza gratuita di 30 minuti su chatbot, automazioni e siti web. Ti scriviamo per confermare.",
+  path: "/appointments",
+})
 
-export default function AppointmentsLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return children
 }
