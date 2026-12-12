@@ -10,13 +10,13 @@ const geminiAI = new GeminiAI()
 
 const KNOWLEDGE_BASE = `
 CHI SIAMO:
-Praxis Futura, con sede in Via dei Mille 5, Brescia (P.IVA 04799870987), realizza chatbot, automazioni e siti web per piccole e medie imprese. Chi segue la consulenza è chi sviluppa la soluzione.
+Praxis Futura, con sede in Via dei Mille 5, Brescia (P.IVA 04799870987), realizza chatbot, automazioni, siti web e gestione dei social per piccole e medie imprese. Chi segue la consulenza è chi sviluppa la soluzione.
 
 SERVIZI:
 1. Chatbot e assistenti AI per sito, WhatsApp e telefono
 2. Automazione dei processi (collegare email, fogli di calcolo, gestionali, CRM)
 3. Siti web (aziendali, con prenotazioni, negozi online, applicazioni web)
-4. Marketing con l'AI (piano editoriale, bozze, email automatiche), sempre con approvazione del cliente
+4. Marketing con l'AI: facciamo da social media manager (gestione profili, foto e video, inserzioni a pagamento su Instagram, Facebook, TikTok e Google, risposte a commenti e messaggi, report mensili) usando le tecnologie AI per dare più visibilità all'azienda; ogni contenuto è approvato dal cliente e il budget delle inserzioni si paga a parte direttamente alla piattaforma
 
 COME SI LAVORA:
 - Consulenza gratuita di 30 minuti, senza impegno, prenotabile su https://www.praxisfutura.com/appointments o scrivendo "prenota" in questa chat

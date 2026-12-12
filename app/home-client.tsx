@@ -13,7 +13,7 @@ import HeroFlow from "./components/hero-flow"
 import InteractiveField from "./components/visuals/interactive-field"
 import ProcessTimeline from "./components/process-timeline"
 import ScenarioExplorer from "./components/scenario-explorer"
-import ServiceShowcase from "./components/service-showcase"
+import ServiceCards from "./components/service-cards"
 import SpotlightCard from "./components/spotlight-card"
 import type { CSSProperties } from "react"
 import { ADDRESS, BUSINESS } from "@/lib/site"
@@ -27,8 +27,6 @@ const copy = {
     facts: ["Consulenza gratuita di 30 minuti", "Preventivo scritto prima di iniziare", "Sede a Brescia"],
     servicesTitle: "Cosa possiamo fare per la tua azienda",
     discover: "Scopri di più",
-    servicesHint: "Demo dal vivo: scegli un servizio e guardalo all'opera.",
-    shortTitles: ["Chatbot AI", "Automazioni", "Siti web", "Marketing AI"],
     services: [
       { href: "/services/chatbot", title: "Chatbot e assistenti AI", text: "Rispondono alle domande dei clienti sul sito e su WhatsApp, raccolgono le richieste e fissano appuntamenti nel tuo calendario.",
         points: ["Risposte basate sulle tue informazioni", "Passaggio a una persona quando serve", "Appuntamenti direttamente in agenda"] },
@@ -36,8 +34,8 @@ const copy = {
         points: ["Documenti e preventivi compilati in automatico", "Promemoria e avvisi ai clienti", "Report pronti senza lavoro manuale"] },
       { href: "/services/web-development", title: "Siti web", text: "Siti veloci, chiari e facili da aggiornare, pensati per farti contattare: prenotazioni online, moduli e pagine ottimizzate per Google.",
         points: ["Perfetti anche da telefono", "Prenotazioni e moduli collegati al gestionale", "Privacy e cookie a norma"] },
-      { href: "/services/ai-marketing", title: "Marketing con l'AI", text: "Contenuti, email e messaggi automatici per restare in contatto con i clienti, sempre con la tua approvazione prima di pubblicare.",
-        points: ["Piano editoriale e bozze dei post", "Email di follow-up automatiche", "Statistiche semplici da leggere"] },
+      { href: "/services/ai-marketing", title: "Marketing con l'AI", text: "Facciamo da social media manager per la tua azienda: contenuti, pubblicazioni e inserzioni, con le nuove tecnologie AI per darti più visibilità e farti conoscere da più persone.",
+        points: ["Gestione completa dei profili social", "Foto, video e inserzioni pubblicitarie", "Report mensili su cosa funziona"] },
     ],
     methodTitle: "Come lavoriamo",
     steps: [
@@ -75,8 +73,6 @@ const copy = {
     facts: ["Free 30-minute consultation", "Written quote before we start", "Based in Brescia, Italy"],
     servicesTitle: "What we can do for your business",
     discover: "Learn more",
-    servicesHint: "Live demos: pick a service and watch it work.",
-    shortTitles: ["AI chatbots", "Automation", "Websites", "AI marketing"],
     services: [
       { href: "/services/chatbot", title: "Chatbots and AI assistants", text: "They answer customer questions on your website and WhatsApp, collect requests and book appointments in your calendar.",
         points: ["Answers based on your own information", "Hand-over to a person when needed", "Appointments straight into your calendar"] },
@@ -84,8 +80,8 @@ const copy = {
         points: ["Documents and quotes filled in automatically", "Reminders and notices to customers", "Reports ready without manual work"] },
       { href: "/services/web-development", title: "Websites", text: "Fast, clear websites that are easy to update and built to get you contacted: online booking, forms and pages optimized for Google.",
         points: ["Great on phones too", "Bookings and forms linked to your systems", "Privacy and cookies done right"] },
-      { href: "/services/ai-marketing", title: "AI-assisted marketing", text: "Content, emails and automatic messages to stay in touch with customers, always approved by you before anything is published.",
-        points: ["Editorial plan and draft posts", "Automatic follow-up emails", "Statistics that are easy to read"] },
+      { href: "/services/ai-marketing", title: "AI-assisted marketing", text: "We act as your company's social media manager: content, publishing and ads, using new AI tools to give you more visibility and reach more people.",
+        points: ["Full management of your social profiles", "Photos, videos and paid ads", "Monthly reports on what works"] },
     ],
     methodTitle: "How we work",
     steps: [
@@ -159,14 +155,8 @@ export default function HomeClient() {
 
         <section id="servizi" aria-labelledby="servizi-title" className="py-20 md:py-28">
           <div className={container}>
-            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-              <h2 id="servizi-title" className={`${h2} max-w-xl`}>{t.servicesTitle}</h2>
-              <p className="flex max-w-sm items-center gap-2.5 text-[15px] text-[#475569]">
-                <span className="relative flex size-2.5 shrink-0"><span className="absolute inset-0 animate-ping rounded-full bg-signal opacity-60" /><span className="relative size-2.5 rounded-full bg-signal" /></span>
-                {t.servicesHint}
-              </p>
-            </div>
-            <ServiceShowcase services={t.services} discover={t.discover} shortTitles={t.shortTitles} />
+            <h2 id="servizi-title" className={`${h2} max-w-2xl`}>{t.servicesTitle}</h2>
+            <ServiceCards services={t.services} discover={t.discover} />
           </div>
         </section>
 

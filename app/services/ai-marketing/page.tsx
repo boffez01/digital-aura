@@ -1,80 +1,189 @@
 "use client"
 
 import ServicePage, { type ServiceCopy } from "../../components/service-page"
-import ContentComposer from "../../components/visuals/content-composer"
+import SocialBoost from "../../components/visuals/social-boost"
+import SocialBeforeAfter from "../../components/visuals/social-before-after"
 
 const it: ServiceCopy = {
-  exampleTitle: "Dall'idea al post in calendario",
-  exampleIntro: "Scegli un argomento: l'AI prepara una bozza per un forno di esempio, tu la rigeneri o la approvi e finisce in calendario.",
-  title: "Marketing con l'AI, sotto il tuo controllo",
-  lead: "Usiamo l'intelligenza artificiale per preparare più in fretta contenuti, email e messaggi. Ogni cosa viene rivista e approvata da te prima di essere pubblicata o inviata.",
-  featuresTitle: "Cosa prepariamo",
-  features: [
-    { title: "Piano editoriale", text: "Un calendario di argomenti per social e sito, basato su quello che chiedono i tuoi clienti." },
-    { title: "Bozze di post e articoli", text: "Testi e idee per le immagini pronti da rivedere, nel tuo stile." },
-    { title: "Email automatiche", text: "Benvenuto, follow-up dopo una richiesta e promemoria, inviati solo a chi può riceverli." },
-    { title: "Risposte più rapide", text: "Modelli di risposta per recensioni e messaggi, che personalizzi prima di inviare." },
-    { title: "Statistiche chiare", text: "Un riepilogo periodico con pochi numeri che contano: visite, contatti, richieste." },
-    { title: "Regole rispettate", text: "Consensi per le newsletter, link per disiscriversi e contenuti generati con l'AI dichiarati quando serve." },
+  "exampleTitle": "Il tuo profilo, prima e dopo",
+  "exampleIntro": "Ecco cosa cambia quando i social li seguiamo noi. Passa da «Prima» a «Con noi» per confrontare.",
+  "title": "Il social media manager della tua azienda, con l'AI",
+  "lead": "Gestiamo i tuoi profili social dall'inizio alla fine: contenuti, pubblicazioni, inserzioni e risposte ai clienti. Usiamo le nuove tecnologie AI per lavorare più in fretta e far conoscere la tua azienda a più persone, sempre con la tua approvazione.",
+  "featuresTitle": "Cosa facciamo per te",
+  "features": [
+    {
+      "title": "Strategia e piano editoriale",
+      "text": "Decidiamo insieme obiettivi, canali e un calendario di pubblicazioni adatto alla tua attività."
+    },
+    {
+      "title": "Foto, video e reel",
+      "text": "Prepariamo post, caroselli e video brevi con uno stile riconoscibile, anche partendo dal materiale che ci mandi."
+    },
+    {
+      "title": "Pubblicità a pagamento",
+      "text": "Creiamo e seguiamo le inserzioni su Instagram, Facebook, TikTok e Google, mirate a chi può diventare tuo cliente."
+    },
+    {
+      "title": "Risposte a commenti e messaggi",
+      "text": "Rispondiamo ai clienti in giornata e ti giriamo le richieste importanti, come prenotazioni e preventivi."
+    },
+    {
+      "title": "Profili curati",
+      "text": "Foto profilo, biografia, link, storie in evidenza e scheda Google sistemati e sempre aggiornati."
+    },
+    {
+      "title": "Report chiari",
+      "text": "Ogni mese ti spieghiamo con pochi numeri cosa ha funzionato e cosa cambiamo."
+    }
   ],
-  examplesTitle: "Per chi è pensato",
-  examples: [
-    { who: "Attività locali", text: "Post regolari su Instagram e sulla scheda Google dell'attività, senza passarci le serate." },
-    { who: "Studi professionali", text: "Articoli e newsletter che rispondono alle domande più frequenti dei clienti." },
-    { who: "Negozi online", text: "Email dopo l'acquisto e richieste di recensione ai clienti." },
-    { who: "Aziende che vendono ad altre aziende", text: "Follow-up ordinati dei contatti raccolti in fiera o dal sito." },
+  "examplesTitle": "Per chi è pensato",
+  "examples": [
+    {
+      "who": "Ristoranti, bar e negozi",
+      "text": "Post e storie costanti e inserzioni per chi abita o lavora in zona."
+    },
+    {
+      "who": "Saloni, barbieri ed estetica",
+      "text": "Lavori prima e dopo, reel e prenotazioni direttamente dai messaggi."
+    },
+    {
+      "who": "Studi e professionisti",
+      "text": "Contenuti che rispondono alle domande dei clienti e costruiscono fiducia."
+    },
+    {
+      "who": "Aziende e artigiani",
+      "text": "Prodotti, cantieri e progetti raccontati bene, per farsi trovare da nuovi clienti."
+    }
   ],
-  stepsTitle: "Come lavoriamo",
-  steps: [
-    { title: "Obiettivi e pubblico", text: "Capiamo a chi parli, con quali canali e cosa vuoi ottenere." },
-    { title: "Piano e strumenti", text: "Scegliamo argomenti, frequenza e strumenti, con i relativi costi." },
-    { title: "Produzione con revisione", text: "L'AI prepara le bozze, noi le sistemiamo, tu le approvi." },
-    { title: "Misura e correzione", text: "Guardiamo i risultati e cambiamo ciò che non funziona." },
+  "stepsTitle": "Come lavoriamo",
+  "steps": [
+    {
+      "title": "Analisi",
+      "text": "Guardiamo i tuoi profili, i concorrenti e i clienti a cui vuoi arrivare."
+    },
+    {
+      "title": "Piano e contenuti",
+      "text": "Prepariamo il calendario e i primi contenuti, che approvi prima della pubblicazione."
+    },
+    {
+      "title": "Pubblicazione e inserzioni",
+      "text": "Pubblichiamo con regolarità, rispondiamo ai clienti e avviamo le inserzioni."
+    },
+    {
+      "title": "Report e miglioramento",
+      "text": "Ogni mese misuriamo i risultati e spostiamo tempo e budget su ciò che funziona."
+    }
   ],
-  faq: [
-    { q: "I contenuti li scrive l'AI?", a: "L'AI prepara le bozze; noi le rivediamo e tu le approvi. Nulla viene pubblicato o inviato senza revisione." },
-    { q: "Garantite più clienti?", a: "No: nessuno può garantire risultati nel marketing. Garantiamo un lavoro costante, misurato e spiegato con chiarezza." },
-    { q: "Posso mandare email a tutti i miei contatti?", a: "Solo a chi ha dato il consenso, oppure ai clienti per prodotti o servizi simili a quelli già acquistati, con la possibilità di disiscriversi. Ti aiutiamo a impostarlo correttamente." },
-    { q: "Quanto costa?", a: "Dipende da canali e frequenza. Il preventivo indica il nostro compenso e, a parte, i costi degli strumenti, come la piattaforma per le email." },
-  ],
+  "faq": [
+    {
+      "q": "I profili restano miei?",
+      "a": "Sì. Gli account restano intestati a te: noi lavoriamo con un accesso da collaboratore che puoi togliere quando vuoi."
+    },
+    {
+      "q": "Garantite più follower o più clienti?",
+      "a": "No: nessuno può garantire risultati sui social. Garantiamo un lavoro costante e misurato, e ti spieghiamo con chiarezza cosa funziona."
+    },
+    {
+      "q": "Il budget per la pubblicità è compreso?",
+      "a": "No. Il budget delle inserzioni lo paghi direttamente alla piattaforma (Meta, TikTok, Google) e decidi tu quanto spendere. Nel preventivo trovi a parte il nostro compenso."
+    },
+    {
+      "q": "I contenuti li fa l'AI?",
+      "a": "L'AI ci aiuta con idee, testi e varianti. Ogni contenuto lo rivediamo noi e lo approvi tu; dove serve indichiamo che un'immagine è generata con l'AI."
+    }
+  ]
 }
 
 const en: ServiceCopy = {
-  exampleTitle: "From idea to scheduled post",
-  exampleIntro: "Pick a topic: AI drafts a post for a sample bakery, you regenerate or approve it and it lands in the calendar.",
-  title: "AI-assisted marketing, under your control",
-  lead: "We use artificial intelligence to prepare content, emails and messages faster. Everything is reviewed and approved by you before it is published or sent.",
-  featuresTitle: "What we prepare",
-  features: [
-    { title: "Editorial plan", text: "A calendar of topics for social media and your website, based on what your customers ask." },
-    { title: "Draft posts and articles", text: "Copy and image ideas ready to review, in your style." },
-    { title: "Automatic emails", text: "Welcome emails, follow-ups after a request and reminders, sent only to people who may receive them." },
-    { title: "Faster replies", text: "Reply templates for reviews and messages that you personalize before sending." },
-    { title: "Clear statistics", text: "A regular summary with the few numbers that matter: visits, leads, requests." },
-    { title: "Rules respected", text: "Newsletter consents, unsubscribe links and AI-generated content disclosed when required." },
+  "exampleTitle": "Your profile, before and after",
+  "exampleIntro": "Here is what changes when we run your social media. Switch between “Before” and “With us” to compare.",
+  "title": "Your company's social media manager, powered by AI",
+  "lead": "We run your social profiles end to end: content, publishing, ads and replies to customers. We use new AI tools to work faster and help more people discover your business, always with your approval.",
+  "featuresTitle": "What we do for you",
+  "features": [
+    {
+      "title": "Strategy and editorial plan",
+      "text": "Together we set goals, channels and a publishing calendar that suits your business."
+    },
+    {
+      "title": "Photos, videos and reels",
+      "text": "We create posts, carousels and short videos with a recognizable style, also from material you send us."
+    },
+    {
+      "title": "Paid advertising",
+      "text": "We create and manage ads on Instagram, Facebook, TikTok and Google, aimed at people who can become customers."
+    },
+    {
+      "title": "Replies to comments and messages",
+      "text": "We answer customers the same day and pass important requests, like bookings and quotes, on to you."
+    },
+    {
+      "title": "Polished profiles",
+      "text": "Profile photo, bio, link, story highlights and Google profile set up and kept up to date."
+    },
+    {
+      "title": "Clear reports",
+      "text": "Every month we explain with a few numbers what worked and what we will change."
+    }
   ],
-  examplesTitle: "Who it's for",
-  examples: [
-    { who: "Local businesses", text: "Regular posts on Instagram and your Google business profile, without spending your evenings on it." },
-    { who: "Professional firms", text: "Articles and newsletters that answer your clients' most common questions." },
-    { who: "Online shops", text: "Post-purchase emails and review requests to customers." },
-    { who: "B2B companies", text: "Organized follow-ups of leads collected at trade fairs or on the website." },
+  "examplesTitle": "Who it's for",
+  "examples": [
+    {
+      "who": "Restaurants, bars and shops",
+      "text": "Steady posts and stories, plus ads for people who live or work nearby."
+    },
+    {
+      "who": "Salons, barbers and beauty",
+      "text": "Before-and-after work, reels and bookings straight from messages."
+    },
+    {
+      "who": "Firms and professionals",
+      "text": "Content that answers clients' questions and builds trust."
+    },
+    {
+      "who": "Companies and craftspeople",
+      "text": "Products, sites and projects shown well, so new customers can find you."
+    }
   ],
-  stepsTitle: "How we work",
-  steps: [
-    { title: "Goals and audience", text: "We understand who you talk to, on which channels and what you want to achieve." },
-    { title: "Plan and tools", text: "We choose topics, frequency and tools, with their costs." },
-    { title: "Production with review", text: "AI drafts, we refine, you approve." },
-    { title: "Measure and adjust", text: "We look at the results and change what doesn't work." },
+  "stepsTitle": "How we work",
+  "steps": [
+    {
+      "title": "Analysis",
+      "text": "We look at your profiles, your competitors and the customers you want to reach."
+    },
+    {
+      "title": "Plan and content",
+      "text": "We prepare the calendar and the first content, which you approve before it goes live."
+    },
+    {
+      "title": "Publishing and ads",
+      "text": "We publish regularly, reply to customers and launch the ads."
+    },
+    {
+      "title": "Reports and improvement",
+      "text": "Every month we measure results and move time and budget to what works."
+    }
   ],
-  faq: [
-    { q: "Is the content written by AI?", a: "AI prepares the drafts; we review them and you approve them. Nothing is published or sent without review." },
-    { q: "Do you guarantee more customers?", a: "No: nobody can guarantee marketing results. We guarantee steady work, measured and explained clearly." },
-    { q: "Can I email all my contacts?", a: "Only people who gave consent, or existing customers about products or services similar to what they bought, always with a way to unsubscribe. We help you set this up correctly." },
-    { q: "How much does it cost?", a: "It depends on channels and frequency. The quote shows our fee and, separately, the cost of tools such as the email platform." },
-  ],
+  "faq": [
+    {
+      "q": "Do the profiles stay mine?",
+      "a": "Yes. The accounts stay in your name: we work with collaborator access that you can remove at any time."
+    },
+    {
+      "q": "Do you guarantee more followers or customers?",
+      "a": "No: nobody can guarantee social media results. We guarantee steady, measured work and explain clearly what works."
+    },
+    {
+      "q": "Is the ad budget included?",
+      "a": "No. You pay the ad budget directly to the platform (Meta, TikTok, Google) and decide how much to spend. Our fee is shown separately in the quote."
+    },
+    {
+      "q": "Is the content made by AI?",
+      "a": "AI helps us with ideas, copy and variants. We review every piece and you approve it; where needed we disclose that an image is AI-generated."
+    }
+  ]
 }
 
 export default function MarketingPage() {
-  return <ServicePage slug="ai-marketing" content={{ it, en }} visual={<ContentComposer mode="auto" />} example={<ContentComposer mode="interactive" />} />
+  return <ServicePage slug="ai-marketing" content={{ it, en }} visual={<SocialBoost />} example={<SocialBeforeAfter />} />
 }

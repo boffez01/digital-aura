@@ -623,3 +623,28 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .showcase-in { animation: none !important; }
 }
+
+/* Mini animazioni delle schede servizi (ciclo di 7 secondi) */
+@keyframes mini-step { 0% { opacity: 0; transform: translateY(6px); } 6%, 78% { opacity: 1; transform: none; } 86%, 100% { opacity: 0; transform: none; } }
+@keyframes mini-typing { 0% { opacity: 0; } 4%, 13% { opacity: 1; } 16%, 100% { opacity: 0; } }
+.mini-step { opacity: 0; animation: mini-step 7s cubic-bezier(0.2, 0.75, 0.15, 1) infinite both; }
+.mini-typing { opacity: 0; animation: mini-typing 7s linear infinite both; }
+@keyframes mini-packet { 0% { left: 1.5rem; opacity: 0; } 8% { opacity: 1; } 45% { left: calc(50% - 5px); } 55% { left: calc(50% - 5px); } 92% { left: calc(100% - 2rem); opacity: 1; } 100% { left: calc(100% - 2rem); opacity: 0; } }
+.mini-packet { animation: mini-packet 3s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes mini-node { 0%, 100% { border-color: rgba(255, 255, 255, 0.15); box-shadow: none; } 8%, 22% { border-color: #6fd0f5; box-shadow: 0 0 24px rgba(10, 155, 216, 0.5); color: #fff; } 34% { border-color: rgba(255, 255, 255, 0.15); box-shadow: none; } }
+.mini-node { animation: mini-node 3s ease-in-out infinite; }
+@keyframes mini-check { 0%, 84% { transform: scale(0); } 90%, 100% { transform: scale(1); } }
+.mini-check { animation: mini-check 3s cubic-bezier(0.2, 0.75, 0.15, 1) infinite; }
+@keyframes mini-heart { 0% { opacity: 0; transform: translateY(0) scale(0.6); } 15% { opacity: 1; transform: translateY(-14px) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(0.9) rotate(-12deg); } }
+.mini-heart { opacity: 0; animation: mini-heart 2.4s ease-out infinite; }
+@keyframes mini-chip { 0%, 100% { border-color: rgba(255, 255, 255, 0.15); color: #a9bcd0; } 10%, 60% { border-color: #6fd0f5; color: #fff; background: rgba(10, 155, 216, 0.2); } }
+.mini-chip { animation: mini-chip 3.6s ease-in-out infinite; }
+@keyframes mini-line { 0% { stroke-dashoffset: 1; } 60%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.mini-line { stroke-dasharray: 1; animation: mini-line 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mini-step, .mini-typing, .mini-heart { animation: none !important; opacity: 1; }
+  .mini-typing, .mini-packet, .mini-heart { display: none; }
+  .mini-node, .mini-chip, .mini-line, .mini-check { animation: none !important; }
+  .mini-check { transform: none; }
+  .mini-line { stroke-dashoffset: 0; }
+}
