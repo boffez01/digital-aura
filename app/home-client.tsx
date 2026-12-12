@@ -13,6 +13,8 @@ import HeroFlow from "./components/hero-flow"
 import InteractiveField from "./components/visuals/interactive-field"
 import ProcessTimeline from "./components/process-timeline"
 import ScenarioExplorer from "./components/scenario-explorer"
+import ServiceShowcase from "./components/service-showcase"
+import SpotlightCard from "./components/spotlight-card"
 import type { CSSProperties } from "react"
 import { ADDRESS, BUSINESS } from "@/lib/site"
 
@@ -25,6 +27,8 @@ const copy = {
     facts: ["Consulenza gratuita di 30 minuti", "Preventivo scritto prima di iniziare", "Sede a Brescia"],
     servicesTitle: "Cosa possiamo fare per la tua azienda",
     discover: "Scopri di più",
+    servicesHint: "Demo dal vivo: scegli un servizio e guardalo all'opera.",
+    shortTitles: ["Chatbot AI", "Automazioni", "Siti web", "Marketing AI"],
     services: [
       { href: "/services/chatbot", title: "Chatbot e assistenti AI", text: "Rispondono alle domande dei clienti sul sito e su WhatsApp, raccolgono le richieste e fissano appuntamenti nel tuo calendario.",
         points: ["Risposte basate sulle tue informazioni", "Passaggio a una persona quando serve", "Appuntamenti direttamente in agenda"] },
@@ -71,6 +75,8 @@ const copy = {
     facts: ["Free 30-minute consultation", "Written quote before we start", "Based in Brescia, Italy"],
     servicesTitle: "What we can do for your business",
     discover: "Learn more",
+    servicesHint: "Live demos: pick a service and watch it work.",
+    shortTitles: ["AI chatbots", "Automation", "Websites", "AI marketing"],
     services: [
       { href: "/services/chatbot", title: "Chatbots and AI assistants", text: "They answer customer questions on your website and WhatsApp, collect requests and book appointments in your calendar.",
         points: ["Answers based on your own information", "Hand-over to a person when needed", "Appointments straight into your calendar"] },
@@ -153,24 +159,14 @@ export default function HomeClient() {
 
         <section id="servizi" aria-labelledby="servizi-title" className="py-20 md:py-28">
           <div className={container}>
-            <h2 id="servizi-title" className={`${h2} max-w-2xl`}>{t.servicesTitle}</h2>
-            <div className="mt-12 grid gap-x-12 gap-y-14 md:grid-cols-2">
-              {t.services.map((service) => (
-                <article key={service.href} className="group relative border-t-2 border-line pt-6">
-                  <span className="absolute -top-[2px] left-0 h-[2px] w-full origin-left scale-x-[0.18] bg-brand transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-x-100 group-focus-within:scale-x-100" aria-hidden />
-                  <h3 className="font-display text-2xl font-semibold">{service.title}</h3>
-                  <p className="mt-3 text-[17px] leading-relaxed text-[#334155]">{service.text}</p>
-                  <ul className="mt-5 space-y-2">
-                    {service.points.map((point) => (
-                      <li key={point} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-brand" aria-hidden />{point}</li>
-                    ))}
-                  </ul>
-                  <Link href={service.href} className={`mt-6 inline-flex items-center gap-1.5 rounded font-semibold text-brand hover:text-brand-deep ${focusRing}`}>
-                    {t.discover}<span className="sr-only">: {service.title}</span> <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
-                  </Link>
-                </article>
-              ))}
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+              <h2 id="servizi-title" className={`${h2} max-w-xl`}>{t.servicesTitle}</h2>
+              <p className="flex max-w-sm items-center gap-2.5 text-[15px] text-[#475569]">
+                <span className="relative flex size-2.5 shrink-0"><span className="absolute inset-0 animate-ping rounded-full bg-signal opacity-60" /><span className="relative size-2.5 rounded-full bg-signal" /></span>
+                {t.servicesHint}
+              </p>
             </div>
+            <ServiceShowcase services={t.services} discover={t.discover} shortTitles={t.shortTitles} />
           </div>
         </section>
 
@@ -197,9 +193,11 @@ export default function HomeClient() {
             </div>
             <ul className="space-y-6">
               {t.commitments.map((c) => (
-                <li key={c.title} className="rounded-xl border border-line bg-white p-6">
-                  <h3 className="font-display text-lg font-semibold">{c.title}</h3>
-                  <p className="mt-1.5 leading-relaxed text-[#475569]">{c.text}</p>
+                <li key={c.title}>
+                  <SpotlightCard className="rounded-2xl border border-line bg-white p-6 transition-shadow duration-300 hover:shadow-lg hover:shadow-ink/5">
+                    <h3 className="relative font-display text-lg font-semibold">{c.title}</h3>
+                    <p className="relative mt-1.5 leading-relaxed text-[#475569]">{c.text}</p>
+                  </SpotlightCard>
                 </li>
               ))}
             </ul>

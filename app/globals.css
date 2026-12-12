@@ -585,3 +585,41 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .chat-in, .chat-card, .cell-flash, .site-squeeze, .to-slot { animation: none !important; }
 }
+
+/* Vetrina servizi */
+@keyframes progress-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes progress-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes showcase-in { from { opacity: 0; transform: translateY(10px) scale(0.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.showcase-in { animation: showcase-in 0.6s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
+
+/* Riquadri con luce che segue il mouse */
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(10, 155, 216, 0.12), transparent 45%);
+}
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(260px circle at var(--x, 50%) var(--y, 50%), rgba(10, 155, 216, 0.7), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+@media (hover: hover) {
+  .spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-in { animation: none !important; }
+}
