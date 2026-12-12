@@ -2,6 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createBooking } from "@/lib/bookings"
 import { verifyRecaptcha } from "@/lib/recaptcha"
 import { rateLimited } from "@/lib/rate-limit"
+import { asLang } from "@/lib/emails"
+import { SERVICES } from "@/lib/site"
 
 export async function POST(request: NextRequest) {
   if (rateLimited(request, "booking", 5, 10 * 60_000))
@@ -17,10 +19,11 @@ export async function POST(request: NextRequest) {
       email: text(body.email, 200),
       phone: text(body.phone, 40),
       message: text(body.message, 2000),
+      lang: asLang(body.lang),
     }
     if (!(await verifyRecaptcha(body.recaptchaToken)))
       return NextResponse.json({ error: "recaptcha" }, { status: 400 })
-    if (!data.service || !data.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
+    if (!SERVICES.some((s) => s.it === data.service) || !data.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
       return NextResponse.json({ error: "invalid" }, { status: 400 })
     await createBooking(data)
     return NextResponse.json({ success: true })

@@ -719,6 +719,7 @@ ${bookingData.message ? `💬 **Message:** ${bookingData.message}` : ""}
               email: bookingData.email!,
               phone: bookingData.phone,
               message: bookingData.message,
+              lang: language === "en" ? "en" : "it",
             })
 
             await sql`

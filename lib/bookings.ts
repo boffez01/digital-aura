@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto"
 import { sql, ensureSchema } from "@/lib/db"
 import { sendMail, notifyOwner } from "@/lib/mail"
+import { bookingReceived, ownerNewBooking, siteUrl, type Lang } from "@/lib/emails"
 
 export const TIME_ZONE = "Europe/Rome"
 export const SLOT_MINUTES = 30
@@ -8,8 +9,6 @@ export const SLOTS = [9, 10, 11, 14, 15, 16, 17].flatMap((h) => {
   const hour = String(h).padStart(2, "0")
   return [`${hour}:00`, `${hour}:30`]
 })
-
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL || "https://www.praxisfutura.com"
 
 /** Data e ora attuali in Italia, come "AAAA-MM-GG HH:MM" (il server lavora in UTC). */
 function nowInItaly() {
@@ -42,6 +41,7 @@ export interface NewBooking {
   email: string
   phone?: string
   message?: string
+  lang: Lang
 }
 
 export async function createBooking(data: NewBooking) {
@@ -49,25 +49,34 @@ export async function createBooking(data: NewBooking) {
   if (!free.includes(data.slot)) throw new Error("BOOKING_CONFLICT")
   const token = randomBytes(24).toString("hex")
   try {
-    await sql`INSERT INTO bookings (service, day, slot, name, email, phone, message, token)
+    await sql`INSERT INTO bookings (service, day, slot, name, email, phone, message, token, lang)
       VALUES (${data.service}, ${data.day}, ${data.slot}, ${data.name}, ${data.email},
-              ${data.phone || null}, ${data.message || null}, ${token})`
+              ${data.phone || null}, ${data.message || null}, ${token}, ${data.lang})`
   } catch (error: any) {
     if (error?.code === "23505") throw new Error("BOOKING_CONFLICT")
     throw error
   }
-  const when = `${italianDate(data.day)} alle ${data.slot}`
   await Promise.all([
-    notifyOwner(
-      `Nuova richiesta: ${data.name}, ${when}`,
-      `Servizio: ${data.service}\nQuando: ${when}\nNome: ${data.name}\nEmail: ${data.email}\nTelefono: ${data.phone || "-"}\n\n${data.message || ""}\n\nGestiscila qui: ${siteUrl()}/admin`,
-    ),
-    sendMail(
-      data.email,
-      "Abbiamo ricevuto la tua richiesta / We received your request",
-      `Richiesta per ${when} (ora italiana). Ti scriveremo per confermarla.\nRequest for ${data.day} at ${data.slot} (Italy time). We will confirm by email.\n\nAnnulla / Cancel: ${siteUrl()}/appointments/cancel?token=${token}`,
-    ),
+    notifyOwner(ownerNewBooking(data, data.lang, `${siteUrl()}/admin`), data.email),
+    sendMail(data.email, bookingReceived(data, data.lang, cancelUrl(token))),
   ])
+}
+
+export const cancelUrl = (token: string) => `${siteUrl()}/appointments/cancel?token=${token}`
+export const calendarUrl = (token: string) => `${siteUrl()}/api/bookings/calendar?token=${token}`
+
+/** Link "aggiungi a Google Calendar" con data e ora già compilate. */
+export function googleCalendarUrl(booking: { day: string; slot: string; service: string }) {
+  const stamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "")
+  const start = toUtc(booking.day, booking.slot)
+  const end = new Date(start.getTime() + SLOT_MINUTES * 60_000)
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: "Consulenza Praxis Futura",
+    dates: `${stamp(start)}/${stamp(end)}`,
+    details: `${booking.service} - ${siteUrl()}`,
+  })
+  return `https://calendar.google.com/calendar/render?${params}`
 }
 
 export function italianDate(day: string) {

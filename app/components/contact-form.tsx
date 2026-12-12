@@ -39,7 +39,7 @@ export default function ContactForm() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, recaptchaToken }),
+        body: JSON.stringify({ ...data, lang: language, recaptchaToken }),
       })
       if (!response.ok) throw new Error(String(response.status))
       form.reset()

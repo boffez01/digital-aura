@@ -24,6 +24,7 @@ async function createSchema() {
     name VARCHAR(255) NOT NULL, email VARCHAR(255) NOT NULL, phone VARCHAR(50), message TEXT,
     status VARCHAR(20) NOT NULL DEFAULT 'pending', token VARCHAR(64) NOT NULL, created_at TIMESTAMP DEFAULT NOW())`
   // Impedisce due prenotazioni attive sullo stesso orario
+  await sql`ALTER TABLE bookings ADD COLUMN IF NOT EXISTS lang VARCHAR(2) DEFAULT 'it'`
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS bookings_active_slot ON bookings (day, slot) WHERE status IN ('pending','confirmed')`
   await sql`CREATE TABLE IF NOT EXISTS blocked_days (day VARCHAR(10) PRIMARY KEY)`
 }

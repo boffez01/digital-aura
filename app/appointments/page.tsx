@@ -127,7 +127,7 @@ export default function AppointmentsPage() {
       const response = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, day, slot, message: data.notes, recaptchaToken }),
+        body: JSON.stringify({ ...data, day, slot, message: data.notes, lang, recaptchaToken }),
       })
       if (response.status === 409) {
         setVersion((v) => v + 1)

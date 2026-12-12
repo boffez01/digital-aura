@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { sql, ensureSchema } from "@/lib/db"
-import { notifyOwner } from "@/lib/mail"
+import { notifyOwner, sendMail } from "@/lib/mail"
+import { asLang, contactReceived, ownerNewContact, siteUrl } from "@/lib/emails"
 import { verifyRecaptcha } from "@/lib/recaptcha"
 import { rateLimited } from "@/lib/rate-limit"
 
@@ -26,10 +27,11 @@ export async function POST(request: NextRequest) {
     await ensureSchema()
     await sql`INSERT INTO contacts (name, email, phone, company, service_type, message, status, created_at)
       VALUES (${data.name}, ${data.email}, ${data.phone || null}, ${data.company || null}, ${data.service || null}, ${data.message}, 'pending', NOW())`
-    await notifyOwner(
-      `Nuovo contatto: ${data.name}`,
-      `Nome: ${data.name}\nEmail: ${data.email}\nTelefono: ${data.phone || "-"}\nAzienda: ${data.company || "-"}\nServizio: ${data.service || "-"}\n\n${data.message}`,
-    )
+    const lang = asLang(body.lang)
+    await Promise.all([
+      notifyOwner(ownerNewContact(data, lang), data.email),
+      sendMail(data.email, contactReceived(data.name, lang, `${siteUrl()}/appointments`)),
+    ])
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("Errore modulo contatti:", error)

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server"
 import { sql, ensureSchema } from "@/lib/db"
 import { adminRoute } from "@/lib/admin-route"
-import { calendarFile, italianDate } from "@/lib/bookings"
+import { calendarFile, calendarUrl, cancelUrl, googleCalendarUrl } from "@/lib/bookings"
 import { sendMail } from "@/lib/mail"
+import { asLang, bookingCancelled, bookingConfirmed, siteUrl } from "@/lib/emails"
 
 export const dynamic = "force-dynamic"
 
@@ -20,12 +21,16 @@ export const PATCH = adminRoute(async (request) => {
   await ensureSchema()
   const [booking] = await sql`UPDATE bookings SET status = ${status} WHERE id = ${id} AND status <> 'cancelled' RETURNING *`
   if (!booking) return NextResponse.json({ error: "Non trovata" }, { status: 404 })
-  const when = `${italianDate(booking.day)} alle ${booking.slot}`
+  const lang = asLang(booking.lang)
   let emailed: boolean | null = null
   if (status === "confirmed")
-    emailed = await sendMail(booking.email, "Appuntamento confermato", `Confermato: ${when} (ora italiana).`, calendarFile(booking as any))
+    emailed = await sendMail(
+      booking.email,
+      bookingConfirmed(booking as any, lang, { calendar: calendarUrl(booking.token), google: googleCalendarUrl(booking as any), cancel: cancelUrl(booking.token) }),
+      { ics: calendarFile(booking as any) },
+    )
   if (status === "cancelled")
-    emailed = await sendMail(booking.email, "Appuntamento annullato", `L'appuntamento del ${when} è stato annullato. Scrivici per fissarne un altro.`)
+    emailed = await sendMail(booking.email, bookingCancelled(booking as any, lang, `${siteUrl()}/appointments`))
   return NextResponse.json({ success: true, emailed })
 })
 
