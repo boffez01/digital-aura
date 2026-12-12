@@ -66,7 +66,7 @@ export const cancelUrl = (token: string) => `${siteUrl()}/appointments/cancel?to
 export const calendarUrl = (token: string) => `${siteUrl()}/api/bookings/calendar?token=${token}`
 
 /** Link "aggiungi a Google Calendar" con data e ora già compilate. */
-export function googleCalendarUrl(booking: { day: string; slot: string; service: string }) {
+export function googleCalendarUrl(booking: { day: string; slot: string; service: string; meet_url?: string | null }) {
   const stamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "")
   const start = toUtc(booking.day, booking.slot)
   const end = new Date(start.getTime() + SLOT_MINUTES * 60_000)
@@ -74,7 +74,8 @@ export function googleCalendarUrl(booking: { day: string; slot: string; service:
     action: "TEMPLATE",
     text: "Consulenza Praxis Futura",
     dates: `${stamp(start)}/${stamp(end)}`,
-    details: `${booking.service} - ${siteUrl()}`,
+    details: booking.meet_url ? `${booking.service}\nGoogle Meet: ${booking.meet_url}` : `${booking.service}\nGoogle Meet: il link arriva via email`,
+    location: booking.meet_url || "Google Meet",
   })
   return `https://calendar.google.com/calendar/render?${params}`
 }
@@ -90,7 +91,7 @@ function toUtc(day: string, slot: string) {
   return new Date(guess.getTime() - (shown.getTime() - guess.getTime()))
 }
 
-export function calendarFile(booking: { id: number | string; day: string; slot: string; service: string }) {
+export function calendarFile(booking: { id: number | string; day: string; slot: string; service: string; meet_url?: string | null }) {
   const stamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "")
   const start = toUtc(booking.day, booking.slot)
   const end = new Date(start.getTime() + SLOT_MINUTES * 60_000)
@@ -104,6 +105,8 @@ export function calendarFile(booking: { id: number | string; day: string; slot: 
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
     `SUMMARY:Consulenza Praxis Futura - ${booking.service.replace(/[\r\n,;]/g, " ")}`,
+    `LOCATION:${booking.meet_url ? booking.meet_url.replace(/[\r\n,;]/g, "") : "Google Meet"}`,
+    ...(booking.meet_url ? [`URL:${booking.meet_url.replace(/[\r\n]/g, "")}`, `DESCRIPTION:Google Meet: ${booking.meet_url.replace(/[\r\n,;]/g, "")}`] : []),
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n")

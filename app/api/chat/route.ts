@@ -19,7 +19,7 @@ SERVIZI:
 4. Marketing con l'AI: facciamo da social media manager (gestione profili, foto e video, inserzioni a pagamento su Instagram, Facebook, TikTok e Google, risposte a commenti e messaggi, report mensili) usando le tecnologie AI per dare più visibilità all'azienda; ogni contenuto è approvato dal cliente e il budget delle inserzioni si paga a parte direttamente alla piattaforma
 
 COME SI LAVORA:
-- Consulenza gratuita di 30 minuti, senza impegno, prenotabile su https://www.praxisfutura.com/appointments o scrivendo "prenota" in questa chat
+- Consulenza gratuita di 30 minuti in videochiamata su Google Meet, senza impegno, prenotabile su https://www.praxisfutura.com/appointments o scrivendo "prenota" in questa chat
 - Poi preventivo scritto con attività, tempi e prezzo finale; i costi di servizi esterni sono indicati a parte
 - Non si inizia nulla senza conferma scritta del cliente
 

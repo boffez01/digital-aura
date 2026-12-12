@@ -75,13 +75,13 @@ function render(l: Layout): { html: string; text: string } {
     ? `<div style="margin:20px 0 0;padding:14px 18px;border-left:3px solid #0a9bd8;background:#f4f8fb;border-radius:0 10px 10px 0;font-size:15px;line-height:1.6;color:#334155;white-space:pre-line;">${esc(l.quote)}</div>`
     : ""
   const buttons = l.buttons?.length
-    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0;"><tr>${l.buttons
+    ? `<div style="margin:26px 0 0;">${l.buttons
         .map(
-          (b) => `<td style="padding:0 10px 10px 0;"><a href="${esc(b.href)}" style="display:inline-block;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none;${
+          (b) => `<a href="${esc(b.href)}" style="display:inline-block;margin:0 8px 10px 0;padding:13px 22px;border-radius:10px;font-size:15px;font-weight:700;line-height:1.2;text-decoration:none;${
             b.primary ? "background:#08569c;color:#ffffff;border:1px solid #08569c;" : "background:#ffffff;color:#08569c;border:1px solid #c9d8e6;"
-          }">${esc(b.label)}</a></td>`,
+          }">${esc(b.label)}</a>`,
         )
-        .join("")}</tr></table>`
+        .join("")}</div>`
     : ""
   const links = l.links?.length
     ? `<p style="margin:6px 0 0;font-size:14px;color:#64748b;">${l.links.map((x) => `<a href="${esc(x.href)}" style="color:#08569c;">${esc(x.label)}</a>`).join(" &nbsp;·&nbsp; ")}</p>`
@@ -136,10 +136,10 @@ const mail = (subject: string, layout: Layout): Email => ({ subject, ...render(l
 export type BookingInfo = { service: string; day: string; slot: string; name: string; email: string; phone?: string | null; message?: string | null }
 
 const when = (b: BookingInfo, lang: Lang) => `${longDate(b.day, lang)}, ${lang === "it" ? "ore" : "at"} ${b.slot}`
-const bookingRows = (b: BookingInfo, lang: Lang): [string, string][] =>
+const bookingRows = (b: BookingInfo, lang: Lang, where?: string): [string, string][] =>
   lang === "it"
-    ? [["Servizio", serviceLabel(b.service, lang)], ["Quando", `${when(b, lang)} (ora italiana)`], ["Durata", "30 minuti, gratuita"]]
-    : [["Service", serviceLabel(b.service, lang)], ["When", `${when(b, lang)} (Italy time)`], ["Length", "30 minutes, free"]]
+    ? [["Servizio", serviceLabel(b.service, lang)], ["Quando", `${when(b, lang)} (ora italiana)`], ["Dove", where || "Videochiamata su Google Meet"], ["Durata", "30 minuti, gratuita"]]
+    : [["Service", serviceLabel(b.service, lang)], ["When", `${when(b, lang)} (Italy time)`], ["Where", where || "Video call on Google Meet"], ["Length", "30 minutes, free"]]
 const hello = (name: string, lang: Lang) => {
   const first = firstName(name)
   return lang === "it" ? (first ? `Ciao ${first},` : "Ciao,") : first ? `Hi ${first},` : "Hi,"
@@ -155,25 +155,39 @@ export function bookingReceived(b: BookingInfo, lang: Lang, cancelUrl: string): 
     badge: { text: it ? "In attesa di conferma" : "Awaiting confirmation", tone: "amber" },
     title: it ? "Richiesta ricevuta" : "Request received",
     intro: [hello(b.name, lang), it ? "grazie per aver prenotato una consulenza. Controlliamo l'agenda e ti scriviamo per confermare l'orario." : "thanks for booking a consultation. We will check the calendar and email you to confirm the time."],
-    rows: bookingRows(b, lang),
+    rows: bookingRows(b, lang, it ? "Google Meet: il link arriva con la conferma" : "Google Meet: the link comes with the confirmation"),
     buttons: [{ label: it ? "Annulla la richiesta" : "Cancel the request", href: cancelUrl }],
     note: it ? "Vuoi aggiungere dettagli o cambiare orario? Rispondi a questa email." : "Want to add details or change the time? Just reply to this email.",
     reason: it ? "Ricevi questa email perché hai prenotato su praxisfutura.com." : "You are receiving this email because you booked on praxisfutura.com.",
   })
 }
 
-export function bookingConfirmed(b: BookingInfo, lang: Lang, urls: { calendar: string; google: string; cancel: string }): Email {
+export function bookingConfirmed(b: BookingInfo, lang: Lang, urls: { meet?: string | null; calendar: string; google: string; cancel: string }): Email {
   const it = lang === "it"
+  const meet = urls.meet
+  const where = meet
+    ? `Google Meet\n${meet}`
+    : it ? "Google Meet: ti mandiamo il link prima dell'appuntamento" : "Google Meet: we'll send you the link before the appointment"
+  const calendarButtons: Button[] = [{ label: it ? "Aggiungi al calendario" : "Add to calendar", href: urls.calendar, primary: !meet }, { label: "Google Calendar", href: urls.google }]
   return mail(it ? `Consulenza confermata: ${when(b, lang)}` : `Consultation confirmed: ${when(b, lang)}`, {
     lang,
-    preheader: it ? "Ti aspettiamo. Aggiungi l'appuntamento al calendario." : "See you then. Add the appointment to your calendar.",
+    preheader: meet
+      ? it ? "Ti aspettiamo su Google Meet. Dentro trovi il link per entrare." : "See you on Google Meet. The link to join is inside."
+      : it ? "Ti aspettiamo. Aggiungi l'appuntamento al calendario." : "See you then. Add the appointment to your calendar.",
     badge: { text: it ? "Confermato" : "Confirmed", tone: "green" },
     title: it ? "La tua consulenza è confermata" : "Your consultation is confirmed",
-    intro: [hello(b.name, lang), it ? "ti aspettiamo. In 30 minuti ci racconti come lavori oggi e vediamo insieme cosa si può migliorare." : "see you then. In 30 minutes you tell us how you work today and we look together at what can be improved."],
-    rows: bookingRows(b, lang),
-    buttons: [{ label: it ? "Aggiungi al calendario" : "Add to calendar", href: urls.calendar, primary: true }, { label: "Google Calendar", href: urls.google }],
+    intro: [
+      hello(b.name, lang),
+      it
+        ? "ti aspettiamo in videochiamata su Google Meet. In 30 minuti ci racconti come lavori oggi e vediamo insieme cosa si può migliorare."
+        : "see you on a Google Meet video call. In 30 minutes you tell us how you work today and we look together at what can be improved.",
+    ],
+    rows: bookingRows(b, lang, where),
+    buttons: meet ? [{ label: it ? "Entra su Google Meet" : "Join on Google Meet", href: meet, primary: true }, ...calendarButtons] : calendarButtons,
     links: [{ label: it ? "Non puoi più? Annulla l'appuntamento" : "Can't make it? Cancel the appointment", href: urls.cancel }],
-    note: it ? "Trovi l'appuntamento anche in allegato (appuntamento.ics). Per spostarlo o fare domande, rispondi a questa email." : "The appointment is also attached (appuntamento.ics). To move it or ask anything, just reply to this email.",
+    note: it
+      ? "Basta aprire il link all'orario indicato: dal computer funziona nel browser, dal telefono con l'app Google Meet. Trovi l'appuntamento anche in allegato (appuntamento.ics). Per spostarlo o fare domande, rispondi a questa email."
+      : "Just open the link at the scheduled time: on a computer it works in the browser, on a phone with the Google Meet app. The appointment is also attached (appuntamento.ics). To move it or ask anything, just reply to this email.",
     reason: it ? "Ricevi questa email perché hai prenotato su praxisfutura.com." : "You are receiving this email because you booked on praxisfutura.com.",
   })
 }
@@ -221,7 +235,7 @@ export function ownerNewBooking(b: BookingInfo, lang: Lang, adminUrl: string): E
     preheader: `${serviceLabel(b.service, "it")} · ${b.email}`,
     badge: { text: "Da confermare", tone: "amber" },
     title: "Nuova richiesta di consulenza",
-    intro: ["Qualcuno ha prenotato dal sito. Confermala o annullala dall'agenda: il cliente riceve l'email in automatico."],
+    intro: ["Qualcuno ha prenotato dal sito. Dall'agenda incolla il link Google Meet e conferma: il cliente riceve in automatico l'email con il link."],
     rows: [
       ["Quando", `${longDate(b.day, "it")}, ore ${b.slot}`],
       ["Servizio", serviceLabel(b.service, "it")],

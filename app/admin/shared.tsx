@@ -12,6 +12,7 @@ export type Booking = {
   phone: string | null
   message: string | null
   status: "pending" | "confirmed" | "done" | "cancelled"
+  meet_url: string | null
 }
 
 export type Contact = {

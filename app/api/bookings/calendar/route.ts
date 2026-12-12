@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token") || ""
   if (!/^[a-f0-9]{48}$/.test(token)) return new NextResponse("Link non valido", { status: 400 })
   await ensureSchema()
-  const [booking] = await sql`SELECT id, day, slot, service FROM bookings WHERE token = ${token} AND status = 'confirmed'`
+  const [booking] = await sql`SELECT id, day, slot, service, meet_url FROM bookings WHERE token = ${token} AND status = 'confirmed'`
   if (!booking) return new NextResponse("Appuntamento non trovato o non più attivo", { status: 404 })
   return new NextResponse(calendarFile(booking as any), {
     headers: {

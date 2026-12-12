@@ -12,7 +12,7 @@ export function MiniCall() {
   return (
     <div className="flex h-full flex-col justify-center gap-2.5 px-4">
       <div className="flex items-center justify-between text-[11px] text-haze">
-        <span className="flex items-center gap-1.5"><Video className="size-3.5 text-signal-soft" />{it ? "Videochiamata · 30 min" : "Video call · 30 min"}</span>
+        <span className="flex items-center gap-1.5"><Video className="size-3.5 text-signal-soft" />Google Meet · 30 min</span>
         <span className="rounded-full bg-[#3ddc97]/15 px-2 py-0.5 font-semibold text-[#3ddc97]">{it ? "Gratis" : "Free"}</span>
       </div>
       <div className="grid grid-cols-2 gap-2">

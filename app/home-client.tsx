@@ -41,7 +41,7 @@ const copy = {
     ],
     methodTitle: "Come lavoriamo",
     steps: [
-      { title: "Consulenza gratuita", text: "In 30 minuti ci racconti come lavori oggi e dove perdi più tempo." },
+      { title: "Consulenza gratuita", text: "In 30 minuti su Google Meet ci racconti come lavori oggi e dove perdi più tempo." },
       { title: "Proposta scritta", text: "Ricevi cosa faremo, in quanto tempo e a che prezzo. Nessun costo nascosto." },
       { title: "Sviluppo e prova", text: "Costruiamo la soluzione e te la facciamo provare prima di andare online." },
       { title: "Messa online e assistenza", text: "La attiviamo, ti mostriamo come usarla e restiamo disponibili per modifiche." },
@@ -87,7 +87,7 @@ const copy = {
     ],
     methodTitle: "How we work",
     steps: [
-      { title: "Free consultation", text: "In 30 minutes you tell us how you work today and where you lose the most time." },
+      { title: "Free consultation", text: "In 30 minutes on Google Meet you tell us how you work today and where you lose the most time." },
       { title: "Written proposal", text: "You get what we will do, how long it takes and what it costs. No hidden costs." },
       { title: "Build and test", text: "We build the solution and let you try it before it goes live." },
       { title: "Launch and support", text: "We switch it on, show you how to use it and stay available for changes." },

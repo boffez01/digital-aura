@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
-import { ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react"
-import { Drawer, danger, focus, longDate, primary, secondary, type Booking, type Run } from "./shared"
+import { useEffect, useState } from "react"
+import { ChevronLeft, ChevronRight, ExternalLink, Lock, LockOpen, Video } from "lucide-react"
+import { Drawer, danger, field, focus, longDate, primary, secondary, type Booking, type Run } from "./shared"
 
 const SLOTS = [9, 10, 11, 14, 15, 16, 17].flatMap((h) => [`${String(h).padStart(2, "0")}:00`, `${String(h).padStart(2, "0")}:30`])
 const STATUS = {
@@ -36,6 +36,9 @@ export default function Agenda({ bookings, blocked, run }: { bookings: Booking[]
   const cancelled = bookings.filter((b) => b.status === "cancelled" && days.includes(b.day))
   const at = (d: string, slot: string) => bookings.find((b) => b.day === d && b.slot === slot && b.status !== "cancelled")
   const open = bookings.find((b) => b.id === openId)
+  const [meet, setMeet] = useState("")
+  useEffect(() => setMeet(open?.meet_url || ""), [open?.id, open?.meet_url])
+  const meetValid = /^https:\/\/meet\.google\.com\/[a-z0-9-]{6,40}(\?\S*)?$/i.test(meet.trim())
 
   function goTo(monday: string) {
     setWeek(monday)
@@ -48,8 +51,8 @@ export default function Agenda({ bookings, blocked, run }: { bookings: Booking[]
     setOpenId(booking.id)
   }
 
-  async function setStatus(booking: Booking, status: string, done: string) {
-    if (await run("bookings", "PATCH", { id: booking.id, status }, done)) setOpenId(null)
+  async function setStatus(booking: Booking, status: string, done: string, meetUrl?: string) {
+    if (await run("bookings", "PATCH", { id: booking.id, status, meetUrl }, done)) setOpenId(null)
   }
 
   return (
@@ -148,8 +151,8 @@ export default function Agenda({ bookings, blocked, run }: { bookings: Booking[]
                   <span className="block text-sm text-[#475569] first-letter:uppercase">{longDate(b.day)}, {b.slot}</span>
                   <span className="block truncate text-sm text-[#64748B]">{b.service}</span>
                 </button>
-                <button type="button" className={`${primary} mt-3 w-full`} onClick={() => setStatus(b, "confirmed", "Appuntamento confermato")}>
-                  Conferma
+                <button type="button" className={`${primary} mt-3 w-full`} onClick={() => show(b)}>
+                  Apri e conferma
                 </button>
               </li>
             ))}
@@ -167,11 +170,32 @@ export default function Agenda({ bookings, blocked, run }: { bookings: Booking[]
             <div><dt className="text-[#64748B]">Email</dt><dd className="break-all text-base"><a className={`text-[#08569C] underline ${focus}`} href={`mailto:${open.email}`}>{open.email}</a></dd></div>
             {open.phone && <div><dt className="text-[#64748B]">Telefono</dt><dd className="text-base"><a className={`text-[#08569C] underline ${focus}`} href={`tel:${open.phone}`}>{open.phone}</a></dd></div>}
             {open.message && <div><dt className="text-[#64748B]">Messaggio</dt><dd className="whitespace-pre-wrap break-words text-base">{open.message}</dd></div>}
+            {open.meet_url && <div><dt className="text-[#64748B]">Google Meet</dt><dd className="break-all text-base"><a className={`text-[#08569C] underline ${focus}`} href={open.meet_url} target="_blank" rel="noopener noreferrer">{open.meet_url}</a></dd></div>}
           </dl>
+          {(open.status === "pending" || open.status === "confirmed") && (
+            <div className="mt-6 rounded-xl border border-[#DCE4EC] bg-[#F7FAFC] p-4">
+              <label htmlFor="meet-link" className="flex items-center gap-2 font-semibold"><Video className="size-4 text-[#08569C]" aria-hidden />Link Google Meet</label>
+              <p id="meet-help" className="mt-1 text-sm text-[#475569]">Su Google Meet scegli «Nuova riunione» → «Crea una riunione per un secondo momento», copia il link e incollalo qui. Il cliente lo riceve nell'email di conferma.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <input id="meet-link" type="url" inputMode="url" autoComplete="off" value={meet} onChange={(e) => setMeet(e.target.value)} aria-describedby="meet-help"
+                  placeholder="https://meet.google.com/abc-defg-hij" className={`${field} min-w-0 flex-1`} />
+                <a href="https://meet.google.com/" target="_blank" rel="noopener noreferrer" className={secondary}>Apri Meet <ExternalLink className="size-4" aria-hidden /></a>
+              </div>
+              {meet.trim() !== "" && !meetValid && <p className="mt-2 text-sm text-[#B42318]">Il link deve iniziare con https://meet.google.com/</p>}
+            </div>
+          )}
           {open.status !== "cancelled" && (
             <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[#DCE4EC] pt-5">
-              {open.status === "pending" && <button type="button" className={primary} onClick={() => setStatus(open, "confirmed", "Appuntamento confermato")}>Conferma appuntamento</button>}
-              {open.status === "confirmed" && <button type="button" className={primary} onClick={() => setStatus(open, "done", "Segnato come fatto")}>Segna come fatto</button>}
+              {open.status === "pending" && (
+                <button type="button" className={primary} disabled={meet.trim() !== "" && !meetValid}
+                  onClick={() => (meetValid || confirm("Confermare senza link Meet? Il cliente riceverà l'email con scritto che il link arriva prima dell'appuntamento.")) && setStatus(open, "confirmed", "Appuntamento confermato", meetValid ? meet.trim() : undefined)}>
+                  {meetValid ? "Conferma e invia il link" : "Conferma appuntamento"}
+                </button>
+              )}
+              {open.status === "confirmed" && meetValid && meet.trim() !== (open.meet_url || "") && (
+                <button type="button" className={primary} onClick={() => setStatus(open, "confirmed", "Link inviato al cliente", meet.trim())}>Invia il link al cliente</button>
+              )}
+              {open.status === "confirmed" && <button type="button" className={secondary} onClick={() => setStatus(open, "done", "Segnato come fatto")}>Segna come fatto</button>}
               <button type="button" className={danger} onClick={() => confirm(`Annullare l'appuntamento con ${open.name}?`) && setStatus(open, "cancelled", "Appuntamento annullato")}>Annulla appuntamento</button>
             </div>
           )}
