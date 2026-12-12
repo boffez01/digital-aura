@@ -1,0 +1,182 @@
+"use client"
+
+import { useState } from "react"
+import { ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react"
+import { Drawer, danger, focus, longDate, primary, secondary, type Booking, type Run } from "./shared"
+
+const SLOTS = [9, 10, 11, 14, 15, 16, 17].flatMap((h) => [`${String(h).padStart(2, "0")}:00`, `${String(h).padStart(2, "0")}:30`])
+const STATUS = {
+  pending: { label: "Da confermare", chip: "border-[#F0B429] bg-[#FFF6E0] text-[#7A4A00]" },
+  confirmed: { label: "Confermato", chip: "border-[#08569C] bg-[#08569C] text-white" },
+  done: { label: "Fatto", chip: "border-[#CBD6E2] bg-[#EEF2F6] text-[#475569]" },
+  cancelled: { label: "Annullato", chip: "border-[#CBD6E2] bg-white text-[#64748B] line-through" },
+}
+
+const toDate = (day: string) => new Date(`${day}T12:00:00Z`)
+const addDays = (day: string, n: number) => {
+  const date = toDate(day)
+  date.setUTCDate(date.getUTCDate() + n)
+  return date.toISOString().slice(0, 10)
+}
+export const todayInItaly = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Rome" })
+const mondayOf = (day: string) => addDays(day, -((toDate(day).getUTCDay() + 6) % 7))
+const short = (day: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("it-IT", { ...options, timeZone: "UTC" }).format(toDate(day))
+
+export default function Agenda({ bookings, blocked, run }: { bookings: Booking[]; blocked: string[]; run: Run }) {
+  const today = todayInItaly()
+  // Nel weekend si apre direttamente la settimana successiva
+  const firstDay = [0, 6].includes(toDate(today).getUTCDay()) ? addDays(mondayOf(today), 7) : today
+  const [week, setWeek] = useState(mondayOf(firstDay))
+  const [day, setDay] = useState(firstDay)
+  const [openId, setOpenId] = useState<number | null>(null)
+
+  const days = [0, 1, 2, 3, 4].map((n) => addDays(week, n))
+  const pending = bookings.filter((b) => b.status === "pending").sort((a, b) => `${a.day}${a.slot}`.localeCompare(`${b.day}${b.slot}`))
+  const cancelled = bookings.filter((b) => b.status === "cancelled" && days.includes(b.day))
+  const at = (d: string, slot: string) => bookings.find((b) => b.day === d && b.slot === slot && b.status !== "cancelled")
+  const open = bookings.find((b) => b.id === openId)
+
+  function goTo(monday: string) {
+    setWeek(monday)
+    setDay(monday)
+  }
+
+  function show(booking: Booking) {
+    setWeek(mondayOf(booking.day))
+    setDay(booking.day)
+    setOpenId(booking.id)
+  }
+
+  async function setStatus(booking: Booking, status: string, done: string) {
+    if (await run("bookings", "PATCH", { id: booking.id, status }, done)) setOpenId(null)
+  }
+
+  return (
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <section aria-label="Settimana" className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">
+            {short(days[0], { day: "numeric", month: "long" })} – {short(days[4], { day: "numeric", month: "long", year: "numeric" })}
+          </h2>
+          <div className="flex gap-2">
+            <button type="button" className={secondary} aria-label="Settimana precedente" onClick={() => goTo(addDays(week, -7))}>
+              <ChevronLeft className="size-4" aria-hidden />
+            </button>
+            <button type="button" className={secondary} onClick={() => goTo(mondayOf(firstDay))}>Oggi</button>
+            <button type="button" className={secondary} aria-label="Settimana successiva" onClick={() => goTo(addDays(week, 7))}>
+              <ChevronRight className="size-4" aria-hidden />
+            </button>
+          </div>
+        </div>
+
+        {/* Su telefono si vede un giorno alla volta */}
+        <div className="mb-3 grid grid-cols-5 gap-1 md:hidden">
+          {days.map((d) => (
+            <button key={d} type="button" onClick={() => setDay(d)} aria-pressed={d === day}
+              className={`rounded-lg border py-2 text-sm ${focus} ${d === day ? "border-[#0B1F33] bg-[#0B1F33] text-white" : "border-[#DCE4EC] bg-white"}`}>
+              {short(d, { weekday: "short" })}
+              <span className="block text-base font-semibold tabular-nums">{short(d, { day: "numeric" })}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-[#DCE4EC] bg-white">
+          <div className="grid grid-cols-[3.75rem_1fr] md:grid-cols-[3.75rem_repeat(5,minmax(0,1fr))]">
+            <div className="border-b border-[#DCE4EC]" />
+            {days.map((d) => {
+              const closed = blocked.includes(d)
+              return (
+                <div key={d} className={`${d === day ? "flex" : "hidden md:flex"} items-center justify-between gap-1 border-b border-l border-[#DCE4EC] px-3 py-2`}>
+                  <p className="min-w-0 truncate text-sm">
+                    <span className={`font-semibold ${d === today ? "text-[#08569C]" : ""}`}>{short(d, { weekday: "short", day: "numeric" })}</span>
+                    {closed && <span className="block text-xs text-[#64748B]">Chiuso</span>}
+                  </p>
+                  <button type="button" className={`rounded-md p-1.5 text-[#64748B] hover:bg-[#F4F7FA] hover:text-[#0B1F33] ${focus}`}
+                    aria-label={`${closed ? "Riapri" : "Chiudi"} ${longDate(d)}`} title={closed ? "Riapri il giorno" : "Chiudi il giorno (ferie, impegni)"}
+                    onClick={() => run("blocked", "POST", { day: d, blocked: !closed }, closed ? "Giorno riaperto" : "Giorno chiuso alle prenotazioni")}>
+                    {closed ? <Lock className="size-4" aria-hidden /> : <LockOpen className="size-4" aria-hidden />}
+                  </button>
+                </div>
+              )
+            })}
+            {SLOTS.map((slot, row) => (
+              <div key={slot} className="contents">
+                <div className={`px-2 py-1 text-right text-xs tabular-nums text-[#64748B] ${row === 6 ? "border-t-4 border-[#DCE4EC]" : slot.endsWith(":00") ? "border-t border-[#DCE4EC]" : ""}`}>
+                  {slot}
+                </div>
+                {days.map((d) => {
+                  const booking = at(d, slot)
+                  return (
+                    <div key={d}
+                      className={`${d === day ? "block" : "hidden md:block"} min-h-11 border-l border-[#DCE4EC] p-1 ${row === 6 ? "border-t-4" : slot.endsWith(":00") ? "border-t" : "border-t border-t-[#EEF2F6]"} ${blocked.includes(d) ? "bg-[repeating-linear-gradient(135deg,#EEF2F6_0_6px,#F8FAFC_6px_12px)]" : ""}`}>
+                      {booking && (
+                        <button type="button" onClick={() => setOpenId(booking.id)}
+                          className={`h-full w-full truncate rounded-md border px-2 py-1 text-left text-sm font-medium ${focus} ${STATUS[booking.status].chip}`}>
+                          {booking.name}
+                          <span className="sr-only">, {longDate(d)} {slot}, {STATUS[booking.status].label}</span>
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {cancelled.length > 0 && (
+          <p className="mt-3 text-sm text-[#64748B]">
+            Annullati in questa settimana:{" "}
+            {cancelled.map((b) => `${b.name} (${b.day.slice(8)}/${b.day.slice(5, 7)} ${b.slot})`).join(", ")}
+          </p>
+        )}
+      </section>
+
+      <aside aria-label="Richieste da confermare" className="xl:pt-[3.25rem]">
+        <h2 className="mb-3 text-lg font-semibold">Da confermare</h2>
+        {pending.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[#CBD6E2] px-4 py-5 text-sm text-[#64748B]">
+            Sei in pari. Le nuove richieste compaiono qui.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {pending.map((b) => (
+              <li key={b.id} className="rounded-xl border border-[#DCE4EC] bg-white p-3">
+                <button type="button" onClick={() => show(b)} className={`block w-full rounded text-left ${focus}`}>
+                  <span className="block truncate font-semibold">{b.name}</span>
+                  <span className="block text-sm text-[#475569] first-letter:uppercase">{longDate(b.day)}, {b.slot}</span>
+                  <span className="block truncate text-sm text-[#64748B]">{b.service}</span>
+                </button>
+                <button type="button" className={`${primary} mt-3 w-full`} onClick={() => setStatus(b, "confirmed", "Appuntamento confermato")}>
+                  Conferma
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </aside>
+
+      {open && (
+        <Drawer title={open.name} onClose={() => setOpenId(null)}>
+          <p className={`inline-block rounded-md border px-2 py-0.5 text-sm font-medium ${STATUS[open.status].chip}`}>{STATUS[open.status].label}</p>
+          <p className="mt-4 text-2xl font-semibold first-letter:uppercase">{longDate(open.day)}</p>
+          <p className="text-lg tabular-nums text-[#475569]">ore {open.slot} · 30 minuti</p>
+          <dl className="mt-6 space-y-4 text-sm">
+            <div><dt className="text-[#64748B]">Servizio</dt><dd className="text-base">{open.service}</dd></div>
+            <div><dt className="text-[#64748B]">Email</dt><dd className="break-all text-base"><a className={`text-[#08569C] underline ${focus}`} href={`mailto:${open.email}`}>{open.email}</a></dd></div>
+            {open.phone && <div><dt className="text-[#64748B]">Telefono</dt><dd className="text-base"><a className={`text-[#08569C] underline ${focus}`} href={`tel:${open.phone}`}>{open.phone}</a></dd></div>}
+            {open.message && <div><dt className="text-[#64748B]">Messaggio</dt><dd className="whitespace-pre-wrap break-words text-base">{open.message}</dd></div>}
+          </dl>
+          {open.status !== "cancelled" && (
+            <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-[#DCE4EC] pt-5">
+              {open.status === "pending" && <button type="button" className={primary} onClick={() => setStatus(open, "confirmed", "Appuntamento confermato")}>Conferma appuntamento</button>}
+              {open.status === "confirmed" && <button type="button" className={primary} onClick={() => setStatus(open, "done", "Segnato come fatto")}>Segna come fatto</button>}
+              <button type="button" className={danger} onClick={() => confirm(`Annullare l'appuntamento con ${open.name}?`) && setStatus(open, "cancelled", "Appuntamento annullato")}>Annulla appuntamento</button>
+            </div>
+          )}
+        </Drawer>
+      )}
+    </div>
+  )
+}

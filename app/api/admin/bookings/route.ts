@@ -1,18 +1,19 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import { sql, ensureSchema } from "@/lib/db"
+import { adminRoute } from "@/lib/admin-route"
 import { calendarFile, italianDate } from "@/lib/bookings"
 import { sendMail } from "@/lib/mail"
 
 export const dynamic = "force-dynamic"
 
-export async function GET() {
+export const GET = adminRoute(async () => {
   await ensureSchema()
   const bookings = await sql`SELECT id, service, day, slot, name, email, phone, message, status
     FROM bookings ORDER BY day DESC, slot DESC LIMIT 500`
   return NextResponse.json({ bookings })
-}
+})
 
-export async function PATCH(request: NextRequest) {
+export const PATCH = adminRoute(async (request) => {
   const { id, status } = await request.json()
   if (!["confirmed", "cancelled", "done"].includes(status))
     return NextResponse.json({ error: "Stato non valido" }, { status: 400 })
@@ -26,4 +27,4 @@ export async function PATCH(request: NextRequest) {
   if (status === "cancelled")
     emailed = await sendMail(booking.email, "Appuntamento annullato", `L'appuntamento del ${when} è stato annullato. Scrivici per fissarne un altro.`)
   return NextResponse.json({ success: true, emailed })
-}
+})

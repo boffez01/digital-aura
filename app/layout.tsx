@@ -5,6 +5,7 @@ import "./globals.css"
 import { LanguageProvider } from "./contexts/language-context"
 import CookieConsentBanner from "./components/cookie-consent-banner"
 import ChatbotWidget from "./components/chatbot-widget"
+import PublicOnly from "./components/public-only"
 import RecaptchaProvider from "./components/recaptcha-provider"
 import { OrganizationStructuredData, WebSiteStructuredData } from "./components/structured-data"
 import { Analytics } from "@vercel/analytics/next"
@@ -77,8 +78,10 @@ export default function RootLayout({
         <LanguageProvider>
           <RecaptchaProvider>
             {children}
-            <CookieConsentBanner />
-            <ChatbotWidget />
+            <PublicOnly>
+              <CookieConsentBanner />
+              <ChatbotWidget />
+            </PublicOnly>
             <Analytics />
           </RecaptchaProvider>
         </LanguageProvider>
