@@ -80,6 +80,7 @@
 @theme inline {
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-archivo), "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Colori del marchio Praxis Futura */
   --color-ink: #0b1f33;
   --color-ink-soft: #13304d;
@@ -527,4 +528,59 @@ html {
 /* Il badge di reCAPTCHA è sostituito dal testo sotto i moduli */
 .grecaptcha-badge {
   visibility: hidden;
+}
+
+/* Grafico animato della home */
+@keyframes flow-spin { to { transform: rotate(360deg); } }
+@keyframes flow-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes flow-line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.flow-ring {
+  background: conic-gradient(from 0deg, rgba(10, 155, 216, 0) 0deg, #0a9bd8 110deg, #bfeeff 160deg, rgba(10, 155, 216, 0) 220deg, rgba(10, 155, 216, 0) 360deg);
+  animation: flow-spin 5s linear infinite;
+  box-shadow: 0 0 40px rgba(10, 155, 216, 0.25);
+}
+.flow-core.is-busy .flow-ring { animation-duration: 0.9s; box-shadow: 0 0 70px rgba(10, 155, 216, 0.55); }
+.flow-core.is-busy > span:first-child { animation: flow-pop 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.flow-chip { transition: border-color 0.4s, background-color 0.4s, box-shadow 0.4s, color 0.4s; }
+.flow-node.is-send .flow-chip { border-color: rgba(191, 238, 255, 0.6); }
+.flow-node.is-hit .flow-chip {
+  border-color: #6fd0f5;
+  background-color: #0a4f80;
+  color: #fff;
+  box-shadow: 0 0 0 4px rgba(10, 155, 216, 0.18), 0 0 30px rgba(10, 155, 216, 0.45);
+  animation: flow-pop 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.flow-line { animation: flow-line-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Titolo che entra parola per parola (unico momento animato al caricamento) */
+@keyframes word-rise { from { transform: translateY(105%); } to { transform: none; } }
+.reveal-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.reveal-word > span { display: inline-block; animation: word-rise 0.9s cubic-bezier(0.2, 0.75, 0.15, 1) both; animation-delay: calc(var(--i) * 55ms + 80ms); }
+@keyframes fade-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.reveal-late { animation: fade-rise 0.8s cubic-bezier(0.2, 0.75, 0.15, 1) both; animation-delay: var(--d, 0.5s); }
+
+/* Codice degli esempi: righe che compaiono quando cambi scenario */
+@keyframes code-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.code-line { animation: code-in 0.35s ease-out both; animation-delay: calc(var(--i) * 35ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-word > span, .reveal-late, .code-line, .flow-line { animation: none !important; }
+  .flow-ring { animation: none !important; }
+}
+
+/* Animazioni delle pagine servizi */
+@keyframes chat-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.chat-in { animation: chat-in 0.35s cubic-bezier(0.2, 0.75, 0.15, 1) both; }
+@keyframes card-pop { 0% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.03); } 100% { transform: none; } }
+.chat-card { animation: card-pop 0.5s cubic-bezier(0.2, 0.75, 0.15, 1) both; transform-origin: left center; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes scan { from { top: -10%; } to { top: 105%; } }
+@keyframes cell-flash { 0% { background: rgba(10, 155, 216, 0.35); } 100% { background: transparent; } }
+.cell-flash { animation: cell-flash 1.2s ease-out both; }
+@keyframes site-squeeze { 0%, 18% { width: 100%; } 45%, 68% { width: 46%; } 95%, 100% { width: 100%; } }
+.site-squeeze { animation: site-squeeze 9s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes to-slot { to { opacity: 0; transform: translateY(-60px) scale(0.6); } }
+.to-slot { animation: to-slot 0.6s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .chat-in, .chat-card, .cell-flash, .site-squeeze, .to-slot { animation: none !important; }
 }

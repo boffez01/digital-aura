@@ -1,7 +1,6 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { ArrowRight, Check, Mail, MapPin, Phone } from "lucide-react"
 import Navbar from "./components/navbar"
 import Footer from "./components/footer"
@@ -10,6 +9,9 @@ import ContactForm from "./components/contact-form"
 import ROICalculatorSection from "./components/roi-calculator"
 import { btnLight, btnOnDark, btnPrimary, container, focusRing } from "./components/ui-kit"
 import { useLanguage } from "./contexts/language-context"
+import HeroFlow from "./components/hero-flow"
+import ScenarioExplorer from "./components/scenario-explorer"
+import type { CSSProperties } from "react"
 import { ADDRESS, BUSINESS } from "@/lib/site"
 
 const copy = {
@@ -19,7 +21,6 @@ const copy = {
     book: "Prenota una consulenza gratuita",
     seeServices: "Guarda i servizi",
     facts: ["Consulenza gratuita di 30 minuti", "Preventivo scritto prima di iniziare", "Sede a Brescia"],
-    shot: "Il gestionale prenotazioni di questo sito, sviluppato da noi (dati di esempio).",
     servicesTitle: "Cosa possiamo fare per la tua azienda",
     discover: "Scopri di più",
     services: [
@@ -40,14 +41,7 @@ const copy = {
       { title: "Messa online e assistenza", text: "La attiviamo, ti mostriamo come usarla e restiamo disponibili per modifiche." },
     ],
     examplesTitle: "Esempi di cosa si può automatizzare",
-    examplesNote: "Sono situazioni tipiche, non casi di clienti: servono a capire che tipo di problemi risolviamo.",
-    before: "Oggi", after: "Con la soluzione",
-    examples: [
-      { who: "Impresa edile o artigiano", before: "Sei in cantiere e non puoi rispondere al telefono: chi chiama prova con un altro.", after: "Un assistente risponde, raccoglie nome, richiesta e urgenza e ti manda un riepilogo." },
-      { who: "Studio professionale", before: "Ogni giorno arrivano per email le stesse domande su orari, documenti e costi.", after: "Un chatbot sul sito risponde alle domande frequenti e fissa gli appuntamenti in agenda." },
-      { who: "Negozio online", before: "I clienti chiedono di spedizioni e taglie la sera, quando nessuno risponde.", after: "Un assistente risponde con le informazioni del tuo negozio e passa a te i casi particolari." },
-      { who: "Ufficio amministrativo", before: "I dati dei preventivi vengono ricopiati a mano da un file all'altro.", after: "Un'automazione legge il preventivo e aggiorna foglio di calcolo e gestionale da sola." },
-    ],
+    examplesNote: "Scegli una situazione: vedi cosa cambia e il codice che la fa funzionare. Sono esempi tipici, non casi di clienti.",
     aboutTitle: "Chi c'è dietro Praxis Futura",
     about: "Praxis Futura è una realtà giovane con sede a Brescia. Non ci sono passaggi tra commerciali e tecnici: chi ascolta il tuo problema è chi costruisce la soluzione e chi ti risponde dopo la consegna.",
     commitments: [
@@ -73,7 +67,6 @@ const copy = {
     book: "Book a free consultation",
     seeServices: "See the services",
     facts: ["Free 30-minute consultation", "Written quote before we start", "Based in Brescia, Italy"],
-    shot: "The booking manager behind this website, built by us (sample data).",
     servicesTitle: "What we can do for your business",
     discover: "Learn more",
     services: [
@@ -94,14 +87,7 @@ const copy = {
       { title: "Launch and support", text: "We switch it on, show you how to use it and stay available for changes." },
     ],
     examplesTitle: "Examples of what can be automated",
-    examplesNote: "These are typical situations, not client cases: they show the kind of problems we solve.",
-    before: "Today", after: "With the solution",
-    examples: [
-      { who: "Builder or tradesperson", before: "You are on site and can't answer the phone, so callers try someone else.", after: "An assistant answers, collects name, request and urgency, and sends you a summary." },
-      { who: "Professional firm", before: "Every day the same questions about hours, documents and fees arrive by email.", after: "A website chatbot answers common questions and books appointments in your calendar." },
-      { who: "Online shop", before: "Customers ask about shipping and sizes in the evening, when nobody answers.", after: "An assistant answers using your shop's information and passes special cases to you." },
-      { who: "Back office", before: "Quote data is copied by hand from one file to another.", after: "An automation reads the quote and updates the spreadsheet and management system on its own." },
-    ],
+    examplesNote: "Pick a situation: see what changes and the code that makes it work. These are typical examples, not client cases.",
     aboutTitle: "Who is behind Praxis Futura",
     about: "Praxis Futura is a young business based in Brescia, Italy. There is no hand-off between sales and engineers: whoever listens to your problem builds the solution and answers you after delivery.",
     commitments: [
@@ -133,31 +119,33 @@ export default function HomeClient() {
       <Navbar />
       <main id="main">
         <section className="relative overflow-hidden bg-ink text-white">
-          <div className={`${container} grid gap-12 pb-16 pt-14 md:pt-20 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-14 lg:pb-24`}>
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(169,188,208,0.16)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_45%,black,transparent)]" aria-hidden />
+          <div className="pointer-events-none absolute -right-40 top-10 size-[680px] rounded-full bg-[radial-gradient(circle,rgba(10,155,216,0.22),transparent_62%)]" aria-hidden />
+          <div className={`${container} relative grid grid-cols-1 gap-12 pb-16 pt-14 md:pt-20 lg:grid-cols-[1fr_1.12fr] lg:items-center lg:gap-10 lg:pb-24`}>
             <div>
-              <h1 className="text-balance font-display text-[2.4rem] font-bold leading-[1.08] tracking-tight [font-stretch:108%] md:text-6xl">{t.title}</h1>
-              <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-haze md:text-xl">{t.lead}</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <h1 className="text-balance font-display text-[2.4rem] font-bold leading-[1.08] tracking-tight [font-stretch:108%] md:text-6xl">
+                {t.title.split(" ").map((word, i) => (
+                  <span key={i}>
+                    <span className="reveal-word"><span style={{ "--i": i } as CSSProperties}>{word}</span></span>{" "}
+                  </span>
+                ))}
+              </h1>
+              <p className="reveal-late mt-6 max-w-xl text-pretty text-lg leading-relaxed text-haze md:text-xl" style={{ "--d": "0.55s" } as CSSProperties}>{t.lead}</p>
+              <div className="reveal-late mt-8 flex flex-col gap-3 sm:flex-row" style={{ "--d": "0.7s" } as CSSProperties}>
                 <Link href="/appointments" className={btnLight}>
                   {t.book} <ArrowRight className="size-4" aria-hidden />
                 </Link>
                 <Link href="#servizi" className={btnOnDark}>{t.seeServices}</Link>
               </div>
-              <ul className="mt-9 flex flex-col gap-2.5 text-[15px] text-haze sm:flex-row sm:flex-wrap sm:gap-x-6">
+              <ul className="reveal-late mt-9 flex flex-col gap-2.5 text-[15px] text-haze sm:flex-row sm:flex-wrap sm:gap-x-6" style={{ "--d": "0.85s" } as CSSProperties}>
                 {t.facts.map((fact) => (
                   <li key={fact} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-signal-soft" aria-hidden />{fact}</li>
                 ))}
               </ul>
             </div>
-            <figure className="lg:-mr-24 xl:-mr-40">
-              <div className="overflow-hidden rounded-xl border border-white/15 bg-white shadow-2xl shadow-black/40">
-                <div className="flex items-center gap-1.5 border-b border-line bg-mist px-4 py-2.5" aria-hidden>
-                  <span className="size-2.5 rounded-full bg-[#cbd5e1]" /><span className="size-2.5 rounded-full bg-[#cbd5e1]" /><span className="size-2.5 rounded-full bg-[#cbd5e1]" />
-                </div>
-                <Image src="/images/gestionale-agenda.webp" alt={t.shot} width={1440} height={900} priority sizes="(min-width: 1024px) 60vw, 100vw" className="h-auto w-full" />
-              </div>
-              <figcaption className="mt-3 text-sm text-haze">{t.shot}</figcaption>
-            </figure>
+            <div className="reveal-late min-w-0" style={{ "--d": "0.35s" } as CSSProperties}>
+              <HeroFlow />
+            </div>
           </div>
         </section>
 
@@ -166,7 +154,8 @@ export default function HomeClient() {
             <h2 id="servizi-title" className={`${h2} max-w-2xl`}>{t.servicesTitle}</h2>
             <div className="mt-12 grid gap-x-12 gap-y-14 md:grid-cols-2">
               {t.services.map((service) => (
-                <article key={service.href} className="border-t-2 border-brand pt-6">
+                <article key={service.href} className="group relative border-t-2 border-line pt-6">
+                  <span className="absolute -top-[2px] left-0 h-[2px] w-full origin-left scale-x-[0.18] bg-brand transition-transform duration-700 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-x-100 group-focus-within:scale-x-100" aria-hidden />
                   <h3 className="font-display text-2xl font-semibold">{service.title}</h3>
                   <p className="mt-3 text-[17px] leading-relaxed text-[#334155]">{service.text}</p>
                   <ul className="mt-5 space-y-2">
@@ -175,7 +164,7 @@ export default function HomeClient() {
                     ))}
                   </ul>
                   <Link href={service.href} className={`mt-6 inline-flex items-center gap-1.5 rounded font-semibold text-brand hover:text-brand-deep ${focusRing}`}>
-                    {t.discover}<span className="sr-only">: {service.title}</span> <ArrowRight className="size-4" aria-hidden />
+                    {t.discover}<span className="sr-only">: {service.title}</span> <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
                   </Link>
                 </article>
               ))}
@@ -203,18 +192,7 @@ export default function HomeClient() {
           <div className={container}>
             <h2 id="esempi-title" className={`${h2} max-w-2xl`}>{t.examplesTitle}</h2>
             <p className="mt-4 max-w-2xl text-[#475569]">{t.examplesNote}</p>
-            <div className="mt-10 divide-y divide-line border-y border-line">
-              <div className="hidden grid-cols-[14rem_1fr_1fr] gap-8 py-3 text-sm font-semibold text-[#475569] md:grid" aria-hidden>
-                <span /><span>{t.before}</span><span>{t.after}</span>
-              </div>
-              {t.examples.map((ex) => (
-                <div key={ex.who} className="grid gap-3 py-7 md:grid-cols-[14rem_1fr_1fr] md:gap-8">
-                  <h3 className="font-display text-lg font-semibold">{ex.who}</h3>
-                  <p className="leading-relaxed text-[#475569]"><span className="font-semibold text-ink md:sr-only">{t.before}: </span>{ex.before}</p>
-                  <p className="leading-relaxed"><span className="font-semibold text-brand md:sr-only">{t.after}: </span>{ex.after}</p>
-                </div>
-              ))}
-            </div>
+            <ScenarioExplorer />
           </div>
         </section>
 

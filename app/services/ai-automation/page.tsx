@@ -1,8 +1,12 @@
 "use client"
 
 import ServicePage, { type ServiceCopy } from "../../components/service-page"
+import WorkflowRun from "../../components/visuals/workflow-run"
+import DocExtract from "../../components/visuals/doc-extract"
 
 const it: ServiceCopy = {
+  exampleTitle: "Un preventivo, zero copia-incolla",
+  exampleIntro: "Arriva un preventivo in PDF: l'automazione legge i dati e li scrive nel foglio di calcolo mentre tu fai altro. Dati di esempio.",
   title: "Automazioni che tolgono il copia-incolla dalla tua giornata",
   lead: "Colleghiamo email, fogli di calcolo, gestionali e CRM perché i dati passino da un programma all'altro da soli. Tu controlli i risultati, invece di ricopiarli.",
   featuresTitle: "Cosa automatizziamo",
@@ -39,6 +43,8 @@ const it: ServiceCopy = {
 }
 
 const en: ServiceCopy = {
+  exampleTitle: "A quote, zero copy and paste",
+  exampleIntro: "A PDF quote arrives: the automation reads the data and writes it into the spreadsheet while you do something else. Sample data.",
   title: "Automations that take copy and paste out of your day",
   lead: "We connect email, spreadsheets, management software and CRMs so data flows from one tool to the next on its own. You check the results instead of retyping them.",
   featuresTitle: "What we automate",
@@ -75,5 +81,5 @@ const en: ServiceCopy = {
 }
 
 export default function AutomationPage() {
-  return <ServicePage slug="ai-automation" content={{ it, en }} />
+  return <ServicePage slug="ai-automation" content={{ it, en }} visual={<WorkflowRun />} example={<DocExtract />} />
 }

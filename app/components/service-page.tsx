@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { ArrowRight, MessageCircle } from "lucide-react"
 import Navbar from "./navbar"
@@ -7,6 +8,7 @@ import Footer from "./footer"
 import Faq, { type FaqItem } from "./faq"
 import { btnLight, btnOnDark, container, focusRing } from "./ui-kit"
 import { useLanguage } from "../contexts/language-context"
+import type { CSSProperties } from "react"
 import { SERVICES } from "@/lib/site"
 
 type Item = { title: string; text: string }
@@ -20,6 +22,8 @@ export type ServiceCopy = {
   stepsTitle: string
   steps: Item[]
   faq: FaqItem[]
+  exampleTitle: string
+  exampleIntro: string
 }
 
 const labels = {
@@ -31,7 +35,14 @@ const labels = {
     write: "Or write to us", others: "Other services" },
 }
 
-export default function ServicePage({ slug, content, tryChat = false }: { slug: string; content: { it: ServiceCopy; en: ServiceCopy }; tryChat?: boolean }) {
+export default function ServicePage({ slug, content, tryChat = false, visual, example, exampleDark = false }: {
+  slug: string
+  content: { it: ServiceCopy; en: ServiceCopy }
+  tryChat?: boolean
+  visual: ReactNode
+  example: ReactNode
+  exampleDark?: boolean
+}) {
   const { language } = useLanguage()
   const c = content[language]
   const l = labels[language]
@@ -41,18 +52,40 @@ export default function ServicePage({ slug, content, tryChat = false }: { slug: 
     <>
       <Navbar />
       <main id="main">
-        <section className="bg-ink text-white">
-          <div className={`${container} py-16 md:py-24`}>
-            <h1 className="max-w-4xl text-balance font-display text-[2.3rem] font-bold leading-[1.08] tracking-tight [font-stretch:108%] md:text-[3.6rem]">{c.title}</h1>
-            <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-haze md:text-xl">{c.lead}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/appointments" className={btnLight}>{l.book} <ArrowRight className="size-4" aria-hidden /></Link>
+        <section className="relative overflow-hidden bg-ink text-white">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(169,188,208,0.16)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_70%_at_75%_50%,black,transparent)]" aria-hidden />
+          <div className="pointer-events-none absolute -right-40 top-0 size-[640px] rounded-full bg-[radial-gradient(circle,rgba(10,155,216,0.2),transparent_62%)]" aria-hidden />
+          <div className={`${container} relative grid grid-cols-1 gap-12 py-14 md:py-20 lg:grid-cols-2 lg:items-center lg:gap-12`}>
+          <div>
+            <h1 className="text-balance font-display text-[2.2rem] font-bold leading-[1.08] tracking-tight [font-stretch:108%] md:text-[3.2rem]">
+              {c.title.split(" ").map((word, i) => (
+                <span key={i}><span className="reveal-word"><span style={{ "--i": i } as CSSProperties}>{word}</span></span>{" "}</span>
+              ))}
+            </h1>
+            <p className="reveal-late mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-haze md:text-xl" style={{ "--d": "0.5s" } as CSSProperties}>{c.lead}</p>
+            <div className="reveal-late mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={{ "--d": "0.65s" } as CSSProperties}>
+              <Link href="/appointments" className={`${btnLight} whitespace-nowrap`}>{l.book} <ArrowRight className="size-4" aria-hidden /></Link>
               {tryChat && (
-                <button type="button" onClick={() => window.dispatchEvent(new Event("open-chatbot"))} className={btnOnDark}>
+                <button type="button" onClick={() => window.dispatchEvent(new Event("open-chatbot"))} className={`${btnOnDark} whitespace-nowrap`}>
                   <MessageCircle className="size-4" aria-hidden /> {l.tryChat}
                 </button>
               )}
             </div>
+          </div>
+          {/* Animazione decorativa: nascosta ai lettori di schermo e non raggiungibile con il tab */}
+          <div className="reveal-late min-w-0" style={{ "--d": "0.3s" } as CSSProperties} aria-hidden="true" {...({ inert: "" } as object)}>
+            {visual}
+          </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="example-title" className={`py-20 md:py-28 ${exampleDark ? "bg-ink text-white" : "bg-mist"}`}>
+          <div className={container}>
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 id="example-title" className={`${h2}`}>{c.exampleTitle}</h2>
+              <p className={`mt-4 text-lg leading-relaxed ${exampleDark ? "text-haze" : "text-[#334155]"}`}>{c.exampleIntro}</p>
+            </div>
+            <div className="mt-12">{example}</div>
           </div>
         </section>
 

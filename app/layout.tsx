@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Archivo, Inter } from "next/font/google"
+import { Archivo, Inter, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { LanguageProvider } from "./contexts/language-context"
 import CookieConsentBanner from "./components/cookie-consent-banner"
@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/site"
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" })
 const archivo = Archivo({ subsets: ["latin"], display: "swap", variable: "--font-archivo", axes: ["wdth"] })
+const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-jetbrains" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,7 +37,7 @@ export const viewport: Viewport = { themeColor: "#0b1f33" }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="it" className={`${inter.variable} ${archivo.variable}`}>
+    <html lang="it" className={`${inter.variable} ${archivo.variable} ${mono.variable}`}>
       <body className="bg-white font-sans text-ink antialiased">
         <LanguageProvider>
           <a href="#main" className="sr-only z-[60] rounded-lg bg-ink px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">

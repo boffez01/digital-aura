@@ -1,11 +1,33 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import Link from "next/link"
 import { useLanguage } from "../contexts/language-context"
 import { btnPrimary, container, focusRing } from "./ui-kit"
 
 const WEEKS = 46 // settimane lavorative in un anno
+
+/** Il numero scorre verso il nuovo valore invece di cambiare di colpo. */
+function useTween(target: number, ms = 450) {
+  const [value, setValue] = useState(target)
+  const from = useRef(target)
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setValue(target)
+    const start = performance.now()
+    const begin = from.current
+    let frame = 0
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ms)
+      const next = begin + (target - begin) * (1 - Math.pow(1 - t, 3))
+      from.current = next
+      setValue(next)
+      if (t < 1) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [target, ms])
+  return value
+}
 
 const copy = {
   it: {
@@ -37,8 +59,8 @@ export default function ROICalculatorSection() {
   const [missed, setMissed] = useState(4)
   const [value, setValue] = useState(400)
   const euro = (n: number) => new Intl.NumberFormat(language === "it" ? "it-IT" : "en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" } as unknown as Intl.NumberFormatOptions).format(n)
-  const timeCost = hours * rate * WEEKS
-  const lostValue = missed * value * 12
+  const timeCost = useTween(hours * rate * WEEKS)
+  const lostValue = useTween(missed * value * 12)
 
   const slider = (key: string, label: string, hint: string | null, val: number, set: (n: number) => void, min: number, max: number, step: number, shown: string) => (
     <div>

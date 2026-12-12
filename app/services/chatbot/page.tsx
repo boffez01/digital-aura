@@ -1,8 +1,11 @@
 "use client"
 
 import ServicePage, { type ServiceCopy } from "../../components/service-page"
+import ChatSimulator from "../../components/visuals/chat-simulator"
 
 const it: ServiceCopy = {
+  exampleTitle: "Prova come risponde",
+  exampleIntro: "Simulazione dell'assistente di uno studio: tocca una domanda e guarda la risposta. Prova anche a chiedere uno sconto. L'assistente vero di questo sito è nel pulsante in basso a destra.",
   title: "Un assistente AI che risponde ai clienti quando tu non puoi",
   lead: "Sul sito, su WhatsApp o al telefono: risponde alle domande frequenti con le tue informazioni, raccoglie le richieste e fissa appuntamenti nel tuo calendario. Quando non sa rispondere, passa la conversazione a te.",
   featuresTitle: "Cosa fa l'assistente",
@@ -37,6 +40,8 @@ const it: ServiceCopy = {
 }
 
 const en: ServiceCopy = {
+  exampleTitle: "See how it answers",
+  exampleIntro: "A simulation of a firm's assistant: tap a question and watch the answer. Try asking for a discount too. This site's real assistant is behind the button at the bottom right.",
   title: "An AI assistant that answers customers when you can't",
   lead: "On your website, WhatsApp or phone: it answers common questions with your information, collects requests and books appointments in your calendar. When it doesn't know the answer, it hands the conversation to you.",
   featuresTitle: "What the assistant does",
@@ -71,5 +76,5 @@ const en: ServiceCopy = {
 }
 
 export default function ChatbotPage() {
-  return <ServicePage slug="chatbot" content={{ it, en }} tryChat />
+  return <ServicePage slug="chatbot" content={{ it, en }} visual={<ChatSimulator mode="auto" />} example={<ChatSimulator mode="interactive" />} tryChat />
 }

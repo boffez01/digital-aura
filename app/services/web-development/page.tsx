@@ -1,8 +1,11 @@
 "use client"
 
 import ServicePage, { type ServiceCopy } from "../../components/service-page"
+import { ResponsiveExample, ResponsiveHero } from "../../components/visuals/responsive-site"
 
 const it: ServiceCopy = {
+  exampleTitle: "Lo stesso sito, su ogni schermo",
+  exampleIntro: "Un sito di esempio per un forno: cambia la larghezza e guarda come si riorganizza da computer a telefono. È un solo sito che si adatta, non due versioni diverse.",
   title: "Siti web chiari, veloci e fatti per farti contattare",
   lead: "Progettiamo e sviluppiamo siti per aziende e professionisti: testi comprensibili, pagine veloci anche da telefono e modi semplici per chiederti un preventivo o prenotare.",
   featuresTitle: "Cosa trovi in ogni sito",
@@ -37,6 +40,8 @@ const it: ServiceCopy = {
 }
 
 const en: ServiceCopy = {
+  exampleTitle: "The same site, on every screen",
+  exampleIntro: "A sample website for a bakery: change the width and watch it rearrange from desktop to phone. It's one site that adapts, not two separate versions.",
   title: "Clear, fast websites built to get you contacted",
   lead: "We design and build websites for businesses and professionals: understandable copy, pages that load fast on phones too and simple ways to request a quote or book.",
   featuresTitle: "What every website includes",
@@ -71,5 +76,5 @@ const en: ServiceCopy = {
 }
 
 export default function WebDevelopmentPage() {
-  return <ServicePage slug="web-development" content={{ it, en }} />
+  return <ServicePage slug="web-development" content={{ it, en }} visual={<ResponsiveHero />} example={<ResponsiveExample />} />
 }

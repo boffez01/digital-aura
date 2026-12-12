@@ -1,8 +1,11 @@
 "use client"
 
 import ServicePage, { type ServiceCopy } from "../../components/service-page"
+import ContentComposer from "../../components/visuals/content-composer"
 
 const it: ServiceCopy = {
+  exampleTitle: "Dall'idea al post in calendario",
+  exampleIntro: "Scegli un argomento: l'AI prepara una bozza per un forno di esempio, tu la rigeneri o la approvi e finisce in calendario.",
   title: "Marketing con l'AI, sotto il tuo controllo",
   lead: "Usiamo l'intelligenza artificiale per preparare più in fretta contenuti, email e messaggi. Ogni cosa viene rivista e approvata da te prima di essere pubblicata o inviata.",
   featuresTitle: "Cosa prepariamo",
@@ -37,6 +40,8 @@ const it: ServiceCopy = {
 }
 
 const en: ServiceCopy = {
+  exampleTitle: "From idea to scheduled post",
+  exampleIntro: "Pick a topic: AI drafts a post for a sample bakery, you regenerate or approve it and it lands in the calendar.",
   title: "AI-assisted marketing, under your control",
   lead: "We use artificial intelligence to prepare content, emails and messages faster. Everything is reviewed and approved by you before it is published or sent.",
   featuresTitle: "What we prepare",
@@ -71,5 +76,5 @@ const en: ServiceCopy = {
 }
 
 export default function MarketingPage() {
-  return <ServicePage slug="ai-marketing" content={{ it, en }} />
+  return <ServicePage slug="ai-marketing" content={{ it, en }} visual={<ContentComposer mode="auto" />} example={<ContentComposer mode="interactive" />} />
 }
