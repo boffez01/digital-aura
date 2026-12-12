@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ArrowRight, MessageCircle } from "lucide-react"
 import Navbar from "./navbar"
 import Footer from "./footer"
-import Faq, { type FaqItem } from "./faq"
+import { FaqSection, type FaqItem } from "./faq"
 import InteractiveField from "./visuals/interactive-field"
 import ProcessTimeline from "./process-timeline"
 import { btnLight, btnOnDark, container, focusRing } from "./ui-kit"
@@ -126,12 +126,7 @@ export default function ServicePage({ slug, content, tryChat = false, visual, ex
           </div>
         </section>
 
-        <section aria-labelledby="faq-title" className="border-t border-line py-20 md:py-24">
-          <div className={`${container} grid gap-10 lg:grid-cols-[1fr_2fr]`}>
-            <h2 id="faq-title" className={h2}>{l.faq}</h2>
-            <Faq items={c.faq} />
-          </div>
-        </section>
+        <FaqSection title={l.faq} items={c.faq} className="border-t border-line bg-mist" />
 
         <section aria-labelledby="cta-title" className="bg-ink py-16 text-white md:py-20">
           <div className={`${container} grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end`}>

@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Check, Mail, MapPin, Phone } from "lucide-react"
+import { ArrowRight, Check, FileCheck2, Mail, MapPin, MessageSquareText, Phone, ShieldCheck } from "lucide-react"
+import OneContact from "./components/one-contact"
 import Navbar from "./components/navbar"
 import Footer from "./components/footer"
-import Faq from "./components/faq"
+import { FaqSection } from "./components/faq"
 import ContactForm from "./components/contact-form"
 import ROICalculatorSection from "./components/roi-calculator"
 import { btnLight, btnOnDark, btnPrimary, container, focusRing } from "./components/ui-kit"
@@ -176,33 +177,38 @@ export default function HomeClient() {
           </div>
         </section>
 
-        <section aria-labelledby="chi-title" className="border-t border-line bg-mist py-20 md:py-24">
-          <div className={`${container} grid gap-12 lg:grid-cols-2`}>
+        <section aria-labelledby="chi-title" className="border-t border-line bg-mist py-20 md:py-28">
+          <div className={`${container} grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14`}>
             <div>
               <h2 id="chi-title" className={h2}>{t.aboutTitle}</h2>
               <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-[#334155]">{t.about}</p>
+              <p className="mt-5 flex items-center gap-2 text-[#334155]"><MapPin className="size-5 text-brand" aria-hidden />{BUSINESS.street}, {BUSINESS.city}</p>
+              <OneContact />
             </div>
-            <ul className="space-y-6">
-              {t.commitments.map((c) => (
-                <li key={c.title}>
-                  <SpotlightCard className="rounded-2xl border border-line bg-white p-6 transition-shadow duration-300 hover:shadow-lg hover:shadow-ink/5">
-                    <h3 className="relative font-display text-lg font-semibold">{c.title}</h3>
-                    <p className="relative mt-1.5 leading-relaxed text-[#475569]">{c.text}</p>
-                  </SpotlightCard>
-                </li>
-              ))}
+            <ul className="space-y-4 lg:pt-2">
+              {t.commitments.map((c, i) => {
+                const Icon = [MessageSquareText, FileCheck2, ShieldCheck][i]
+                return (
+                  <li key={c.title}>
+                    <SpotlightCard className="flex gap-5 rounded-2xl border border-line bg-white p-6 transition-[transform,box-shadow,border-color] duration-500 ease-[cubic-bezier(.2,.7,.2,1)] hover:-translate-y-0.5 hover:border-[#cfe3f3] hover:shadow-xl hover:shadow-ink/[0.07] md:p-7">
+                      <span className="relative flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#eaf4fc] text-brand transition-[background-color,color,transform] duration-300 group-hover:-rotate-6 group-hover:bg-brand group-hover:text-white" aria-hidden>
+                        <Icon className="size-6" />
+                      </span>
+                      <div className="relative">
+                        <h3 className="font-display text-xl font-semibold">{c.title}</h3>
+                        <p className="mt-1.5 leading-relaxed text-[#475569]">{c.text}</p>
+                      </div>
+                    </SpotlightCard>
+                  </li>
+                )
+              })}
             </ul>
           </div>
         </section>
 
         <ROICalculatorSection />
 
-        <section aria-labelledby="faq-title" className="py-20 md:py-28">
-          <div className={`${container} grid gap-10 lg:grid-cols-[1fr_2fr]`}>
-            <h2 id="faq-title" className={h2}>{t.faqTitle}</h2>
-            <Faq items={t.faq} />
-          </div>
-        </section>
+        <FaqSection title={t.faqTitle} items={t.faq} />
 
         <section id="contatti" aria-labelledby="contatti-title" className="bg-mist py-20 md:py-28">
           <div className={`${container} grid gap-12 lg:grid-cols-[1fr_1.5fr]`}>

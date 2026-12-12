@@ -139,10 +139,7 @@
   }
 }
 
-/* Base styles */
-* {
-  border-color: var(--color-border);
-}
+/* Base styles (il colore predefinito dei bordi è nel layer base, così le classi border-* funzionano) */
 
 body {
   background-color: var(--color-background);
@@ -665,3 +662,27 @@ html {
   .mini-stamp { opacity: 1; }
   .mini-fill { transform: none; }
 }
+
+/* Cursori del calcolatore: binario pieno fino al valore, pallino bianco */
+.range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 1.5rem; background: transparent; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--c) 0 var(--fill), rgba(255, 255, 255, 0.14) var(--fill) 100%); }
+.range::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); }
+.range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--c); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; margin-top: -8px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 30%, transparent), 0 4px 14px rgba(0, 0, 0, 0.45); transition: transform 0.15s, box-shadow 0.15s; }
+.range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 30%, transparent), 0 4px 14px rgba(0, 0, 0, 0.45); transition: transform 0.15s, box-shadow 0.15s; }
+.range:hover::-webkit-slider-thumb, .range:active::-webkit-slider-thumb { transform: scale(1.12); box-shadow: 0 0 0 8px color-mix(in srgb, var(--c) 30%, transparent), 0 4px 14px rgba(0, 0, 0, 0.45); }
+.range:hover::-moz-range-thumb, .range:active::-moz-range-thumb { transform: scale(1.12); }
+.range:focus-visible { outline: none; }
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px #0b1f33, 0 0 0 6px #fff; }
+.range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px #0b1f33, 0 0 0 6px #fff; }
+
+/* Domande frequenti: apertura morbida dove il browser lo permette */
+.faq-item { interpolate-size: allow-keywords; }
+.faq-item::details-content { block-size: 0; overflow-y: clip; transition: block-size 0.35s cubic-bezier(0.2, 0.75, 0.15, 1), content-visibility 0.35s allow-discrete; }
+.faq-item[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { .faq-item::details-content { transition: none; } }
+
+/* Linee che confluiscono nel referente unico */
+@keyframes one-flow { to { stroke-dashoffset: -24; } }
+.one-flow { stroke-dasharray: 4 8; animation: one-flow 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .one-flow { animation: none; } }
