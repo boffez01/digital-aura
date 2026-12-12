@@ -361,7 +361,7 @@ Tell me more about the problem!${footer}`,
       // Increment escalation count
       const escalationCount = await this.sessionManager.incrementEscalationCount(sessionId)
 
-      // This ensures the booking flow uses the correct Zoho service for technical support
+      // This ensures the booking flow uses the right service for technical support
       const bookingData = { service: "Priority Support" }
       await this.sessionManager.updateSession(sessionId, {
         booking_data: bookingData,

@@ -1,8 +1,8 @@
 import { neon } from "@neondatabase/serverless"
-import { ZohoService } from "@/lib/zoho-service"
+
+import { availableSlots as findSlots, createBooking } from "@/lib/bookings"
 
 const sql = neon(process.env.DATABASE_URL!)
-const zohoService = new ZohoService()
 
 interface BookingData {
   service?: string
@@ -59,7 +59,7 @@ export class BookingFlow {
     if (dateSlashMatch) {
       const day = Number.parseInt(dateSlashMatch[1])
       const month = Number.parseInt(dateSlashMatch[2]) - 1 // JavaScript months are 0-based
-      const year = today.getFullYear()
+      const year = new Date(today.getFullYear(), month, day) < today ? today.getFullYear() + 1 : today.getFullYear()
 
       const parsedDate = new Date(year, month, day)
       parsedDate.setHours(0, 0, 0, 0)
@@ -95,7 +95,7 @@ export class BookingFlow {
       const month = this.monthMap[monthName]
 
       if (month !== undefined) {
-        const year = today.getFullYear()
+        const year = new Date(today.getFullYear(), month, day) < today ? today.getFullYear() + 1 : today.getFullYear()
         const parsedDate = new Date(year, month, day)
         parsedDate.setHours(0, 0, 0, 0)
 
@@ -112,44 +112,6 @@ export class BookingFlow {
   private isWeekend(date: Date): boolean {
     const day = date.getDay()
     return day === 0 || day === 6
-  }
-
-  private getTimeSlots(): string[] {
-    const slots: string[] = []
-    for (let hour = 9; hour < 12; hour++) {
-      slots.push(`${hour.toString().padStart(2, "0")}:00`)
-      slots.push(`${hour.toString().padStart(2, "0")}:30`)
-    }
-    for (let hour = 14; hour < 18; hour++) {
-      slots.push(`${hour.toString().padStart(2, "0")}:00`)
-      slots.push(`${hour.toString().padStart(2, "0")}:30`)
-    }
-    return slots
-  }
-
-  private async getAvailableSlots(date: string, serviceName: string): Promise<string[]> {
-    try {
-      const allSlots = this.getTimeSlots()
-
-      // Use database to check occupied slots
-      const occupiedSlots = await sql`
-        SELECT DISTINCT time 
-        FROM appointments 
-        WHERE date = ${date}
-        AND status IN ('pending', 'confirmed')
-      `
-      const occupiedTimes = occupiedSlots.map((row) => row.time)
-      const availableSlots = allSlots.filter((slot) => !occupiedTimes.includes(slot))
-
-      console.log(`📅 Date: ${date}`)
-      console.log(`⏰ Occupied: ${occupiedTimes.join(", ") || "none"}`)
-      console.log(`✅ Available: ${availableSlots.join(", ")}`)
-
-      return availableSlots
-    } catch (error) {
-      console.error("❌ Error checking slots:", error)
-      return this.getTimeSlots()
-    }
   }
 
   async handleBookingStep(
@@ -412,7 +374,7 @@ We work only **Mon-Fri**. Choose a working day.`
           WHERE session_id = ${sessionId}
         `
 
-        const availableSlots = await this.getAvailableSlots(formattedDate, bookingData.service!)
+        const availableSlots = await findSlots(formattedDate)
 
         const timeMessage =
           language === "it"
@@ -478,7 +440,7 @@ Write the number or time (e.g: "3" or "10:30")`
       }
 
       case "time_selection": {
-        const availableSlots = await this.getAvailableSlots(bookingData.date!, bookingData.service!)
+        const availableSlots = await findSlots(bookingData.date!)
         let selectedTime = ""
 
         const timeMatch = message.match(/(\d{1,2}):(\d{2})/)
@@ -728,7 +690,7 @@ ${bookingData.message ? `💬 **Message:** ${bookingData.message}` : ""}
 
       case "confirmation": {
         if (lowerMessage.includes("conferma") || lowerMessage.includes("confirm")) {
-          const availableSlots = await this.getAvailableSlots(bookingData.date!, bookingData.service!)
+          const availableSlots = await findSlots(bookingData.date!)
           if (!availableSlots.includes(bookingData.time!)) {
             const conflictMessage =
               language === "it"
@@ -749,36 +711,15 @@ ${bookingData.message ? `💬 **Message:** ${bookingData.message}` : ""}
           }
 
           try {
-            console.log(`💾 TENTATIVO 1: Prenotazione su Zoho Bookings...`)
-
-            const zohoBookingId = await zohoService.bookAppointment({
+            await createBooking({
               service: bookingData.service!,
-              date: bookingData.date!,
-              time: bookingData.time!,
+              day: bookingData.date!,
+              slot: bookingData.time!,
               name: bookingData.name!,
               email: bookingData.email!,
-              phone: bookingData.phone!,
+              phone: bookingData.phone,
               message: bookingData.message,
             })
-
-            console.log(`✅ Zoho Booking successful. ID: ${zohoBookingId}`)
-
-            await sql`
-              INSERT INTO appointments (
-                service, date, time, name, email, phone, message, status, priority, created_at
-              ) VALUES (
-                ${bookingData.service},
-                ${bookingData.date},
-                ${bookingData.time},
-                ${bookingData.name},
-                ${bookingData.email},
-                ${bookingData.phone},
-                ${bookingData.message || ""},
-                'confirmed',
-                false,
-                NOW()
-              )
-            `
 
             await sql`
               UPDATE chat_sessions 
@@ -788,28 +729,24 @@ ${bookingData.message ? `💬 **Message:** ${bookingData.message}` : ""}
 
             const successMessage =
               language === "it"
-                ? `🎉 **PRENOTAZIONE CONFERMATA!**
-
-✅ La tua consulenza è stata prenotata su Zoho Bookings!
+                ? `🎉 **RICHIESTA RICEVUTA!**
 
 📋 **Dettagli:**
 🎯 Servizio: ${bookingData.service}
 📅 Data: ${bookingData.date}
 🕐 Orario: ${bookingData.time}
 
-📧 Riceverai un'email di conferma a: ${bookingData.email}
+📧 Ti scriveremo a ${bookingData.email} per confermare l'appuntamento.
 
 **Grazie per aver scelto Praxis Futura!** 🌟`
-                : `🎉 **BOOKING CONFIRMED!**
-
-✅ Your consultation has been booked via Zoho Bookings!
+                : `🎉 **REQUEST RECEIVED!**
 
 📋 **Details:**
 🎯 Service: ${bookingData.service}
 📅 Date: ${bookingData.date}
 🕐 Time: ${bookingData.time}
 
-📧 You'll receive a confirmation email at: ${bookingData.email}
+📧 We will email ${bookingData.email} to confirm your appointment.
 
 **Thank you for choosing Praxis Futura!** 🌟`
 
@@ -819,31 +756,14 @@ ${bookingData.message ? `💬 **Message:** ${bookingData.message}` : ""}
               completed: true,
               bookingData,
             }
-          } catch (error: any) {
-            if (error.message === "BOOKING_CONFLICT") {
-              const conflictMessage =
-                language === "it"
-                  ? "❌ L'orario è stato appena prenotato da qualcun altro. Scegli un altro orario."
-                  : "❌ The time was just booked by someone else. Choose another time."
-
-              await sql`
-                UPDATE chat_sessions 
-                SET flow_step = 'time_selection'
-                WHERE session_id = ${sessionId}
-              `
-
-              return {
-                message: conflictMessage,
-                nextStep: "time_selection",
-                completed: false,
-              }
-            }
+          } catch (error) {
+            console.error("❌ Error saving booking:", error)
 
             // Errore generico
             const errorMessage =
               language === "it"
-                ? "❌ Errore nel salvare la prenotazione su Zoho. Contattaci: info@praxisfutura.it"
-                : "❌ Error saving booking to Zoho. Contact us: info@praxisfutura.it"
+                ? "❌ Errore nel salvare la richiesta. Contattaci: info@praxisfutura.com"
+                : "❌ Error saving your request. Contact us: info@praxisfutura.com"
 
             return {
               message: errorMessage,

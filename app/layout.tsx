@@ -24,7 +24,6 @@ export const metadata: Metadata = {
     "Automazione Processi Aziendali",
     "Sviluppo Web Next.js",
     "Voice AI Receptionist",
-    "Zoho Partner Italia",
     "Lead Generation Automatizzata",
   ],
   authors: [{ name: "Praxis Futura" }],

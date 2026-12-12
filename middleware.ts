@@ -1,7 +1,23 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
+const PROTECTED = ["/admin", "/api/admin", "/api/notifications"]
+
+function isAuthorized(request: NextRequest) {
+  const password = process.env.ADMIN_PASSWORD
+  if (!password) return false
+  return request.headers.get("authorization") === `Basic ${btoa(`admin:${password}`)}`
+}
+
 export function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname.toLowerCase()
+  if (PROTECTED.some((p) => path === p || path.startsWith(`${p}/`)) && !isAuthorized(request)) {
+    return new NextResponse("Accesso riservato", {
+      status: 401,
+      headers: { "WWW-Authenticate": 'Basic realm="Gestionale"' },
+    })
+  }
+
   const response = NextResponse.next()
 
   response.headers.set("X-Frame-Options", "SAMEORIGIN")

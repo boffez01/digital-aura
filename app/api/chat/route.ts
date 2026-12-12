@@ -3,10 +3,8 @@ import { GeminiAI } from "@/lib/gemini-ai"
 import { BookingFlow } from "@/lib/booking-flow"
 import { SupportFlow } from "@/lib/support-flow"
 import { neon } from "@neondatabase/serverless"
-import { ZohoService } from "@/lib/zoho-service"
 
 const sql = neon(process.env.DATABASE_URL!)
-const zohoService = new ZohoService()
 const geminiAI = new GeminiAI()
 
 const KNOWLEDGE_BASE = `
