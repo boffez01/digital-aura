@@ -12,6 +12,7 @@ import { useLanguage } from "./contexts/language-context"
 import HeroFlow from "./components/hero-flow"
 import InteractiveField from "./components/visuals/interactive-field"
 import ProcessTimeline from "./components/process-timeline"
+import { MiniBuild, MiniCall, MiniLaunch, MiniProposal } from "./components/visuals/method-minis"
 import ScenarioExplorer from "./components/scenario-explorer"
 import ServiceCards from "./components/service-cards"
 import SpotlightCard from "./components/spotlight-card"
@@ -163,7 +164,7 @@ export default function HomeClient() {
         <section id="metodo" aria-labelledby="metodo-title" className="bg-mist py-20 md:py-24">
           <div className={container}>
             <h2 id="metodo-title" className={h2}>{t.methodTitle}</h2>
-            <ProcessTimeline steps={t.steps} />
+            <ProcessTimeline steps={t.steps} visuals={[<MiniCall key="c" />, <MiniProposal key="p" />, <MiniBuild key="b" />, <MiniLaunch key="l" />]} />
           </div>
         </section>
 
