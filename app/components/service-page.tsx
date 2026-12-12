@@ -6,6 +6,8 @@ import { ArrowRight, MessageCircle } from "lucide-react"
 import Navbar from "./navbar"
 import Footer from "./footer"
 import Faq, { type FaqItem } from "./faq"
+import InteractiveField from "./visuals/interactive-field"
+import ProcessTimeline from "./process-timeline"
 import { btnLight, btnOnDark, container, focusRing } from "./ui-kit"
 import { useLanguage } from "../contexts/language-context"
 import type { CSSProperties } from "react"
@@ -53,7 +55,7 @@ export default function ServicePage({ slug, content, tryChat = false, visual, ex
       <Navbar />
       <main id="main">
         <section className="relative overflow-hidden bg-ink text-white">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(169,188,208,0.16)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_60%_70%_at_75%_50%,black,transparent)]" aria-hidden />
+          <InteractiveField className="[mask-image:radial-gradient(ellipse_75%_75%_at_70%_50%,black,transparent)]" />
           <div className="pointer-events-none absolute -right-40 top-0 size-[640px] rounded-full bg-[radial-gradient(circle,rgba(10,155,216,0.2),transparent_62%)]" aria-hidden />
           <div className={`${container} relative grid grid-cols-1 gap-12 py-14 md:py-20 lg:grid-cols-2 lg:items-center lg:gap-12`}>
           <div>
@@ -120,15 +122,7 @@ export default function ServicePage({ slug, content, tryChat = false, visual, ex
         <section aria-labelledby="steps-title" className="py-20 md:py-28">
           <div className={container}>
             <h2 id="steps-title" className={h2}>{c.stepsTitle}</h2>
-            <ol className="mt-12 grid gap-8 md:grid-cols-4 md:gap-6">
-              {c.steps.map((step, i) => (
-                <li key={step.title}>
-                  <span className="flex size-10 items-center justify-center rounded-full bg-ink font-display font-bold text-white" aria-hidden>{i + 1}</span>
-                  <h3 className="mt-4 font-display text-xl font-semibold">{step.title}</h3>
-                  <p className="mt-2 leading-relaxed text-[#334155]">{step.text}</p>
-                </li>
-              ))}
-            </ol>
+            <ProcessTimeline steps={c.steps} />
           </div>
         </section>
 

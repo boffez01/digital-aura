@@ -574,6 +574,7 @@ html {
 @keyframes card-pop { 0% { opacity: 0; transform: scale(0.85); } 60% { opacity: 1; transform: scale(1.03); } 100% { transform: none; } }
 .chat-card { animation: card-pop 0.5s cubic-bezier(0.2, 0.75, 0.15, 1) both; transform-origin: left center; }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes drop { from { top: -4px; opacity: 1; } to { top: 100%; opacity: 0; } }
 @keyframes scan { from { top: -10%; } to { top: 105%; } }
 @keyframes cell-flash { 0% { background: rgba(10, 155, 216, 0.35); } 100% { background: transparent; } }
 .cell-flash { animation: cell-flash 1.2s ease-out both; }

@@ -10,6 +10,8 @@ import ROICalculatorSection from "./components/roi-calculator"
 import { btnLight, btnOnDark, btnPrimary, container, focusRing } from "./components/ui-kit"
 import { useLanguage } from "./contexts/language-context"
 import HeroFlow from "./components/hero-flow"
+import InteractiveField from "./components/visuals/interactive-field"
+import ProcessTimeline from "./components/process-timeline"
 import ScenarioExplorer from "./components/scenario-explorer"
 import type { CSSProperties } from "react"
 import { ADDRESS, BUSINESS } from "@/lib/site"
@@ -119,7 +121,7 @@ export default function HomeClient() {
       <Navbar />
       <main id="main">
         <section className="relative overflow-hidden bg-ink text-white">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(169,188,208,0.16)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_70%_45%,black,transparent)]" aria-hidden />
+          <InteractiveField className="[mask-image:radial-gradient(ellipse_75%_70%_at_65%_45%,black,transparent)]" />
           <div className="pointer-events-none absolute -right-40 top-10 size-[680px] rounded-full bg-[radial-gradient(circle,rgba(10,155,216,0.22),transparent_62%)]" aria-hidden />
           <div className={`${container} relative grid grid-cols-1 gap-12 pb-16 pt-14 md:pt-20 lg:grid-cols-[1fr_1.12fr] lg:items-center lg:gap-10 lg:pb-24`}>
             <div>
@@ -175,16 +177,7 @@ export default function HomeClient() {
         <section id="metodo" aria-labelledby="metodo-title" className="bg-mist py-20 md:py-24">
           <div className={container}>
             <h2 id="metodo-title" className={h2}>{t.methodTitle}</h2>
-            <ol className="mt-12 grid gap-8 md:grid-cols-4 md:gap-6">
-              {t.steps.map((step, i) => (
-                <li key={step.title} className="relative md:pt-14">
-                  <span className="flex size-10 items-center justify-center rounded-full bg-ink font-display font-bold text-white md:absolute md:top-0" aria-hidden>{i + 1}</span>
-                  {i < t.steps.length - 1 && <span className="absolute left-12 right-0 top-5 hidden h-px bg-[#b8c6d4] md:block" aria-hidden />}
-                  <h3 className="mt-4 font-display text-xl font-semibold md:mt-0">{step.title}</h3>
-                  <p className="mt-2 leading-relaxed text-[#334155]">{step.text}</p>
-                </li>
-              ))}
-            </ol>
+            <ProcessTimeline steps={t.steps} />
           </div>
         </section>
 

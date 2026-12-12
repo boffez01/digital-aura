@@ -77,6 +77,7 @@ export default function WorkflowRun() {
             {r > 0 && (
               <span className="absolute -top-3 left-1/2 h-3 w-px -translate-x-1/2 bg-white/15" aria-hidden>
                 <span className={`block h-full w-full origin-top bg-signal transition-transform duration-300 ${status[index] !== "idle" ? "scale-y-100" : "scale-y-0"}`} />
+                {status[index] === "run" && <span className="absolute left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-[#bfeeff] shadow-[0_0_10px_2px_#0a9bd8] [animation:drop_0.35s_ease-in_both]" />}
               </span>
             )}
             <div className={`grid gap-2 ${row.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
